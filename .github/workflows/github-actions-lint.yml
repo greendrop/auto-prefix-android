@@ -1,0 +1,28 @@
+name: GitHub Actions Lint
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/*.yaml
+      - .github/workflows/*.yml
+      - mise.toml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  github-actions-lint:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+
+      # actionlint・ghalint・zizmor は mise.toml / mise.lock のバージョンを使う
+      - uses: greendrop/gha-workflows/actions/github-actions-lint@ba92f5c1af2372b47d44d1ef6076488afd846c87 # v0.4.0

@@ -10,4 +10,4 @@
 
 <!-- 実行した確認にだけチェックを付ける。実機で確認した場合は項目を追加する -->
 
-- [ ] `./gradlew testDebugUnitTest assembleDebug` が成功
+- [ ] 

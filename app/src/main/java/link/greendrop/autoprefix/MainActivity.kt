@@ -176,6 +176,12 @@ private fun PocScreen(modifier: Modifier = Modifier) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+
+        HorizontalDivider()
+        EventLogSection()
+
+        HorizontalDivider()
+        CallLogSection()
     }
 }
 

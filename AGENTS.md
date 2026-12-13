@@ -33,6 +33,7 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 
 - 単体テスト: `./gradlew testDebugUnitTest`
 - ビルド: `./gradlew assembleDebug`
+- Java が見つからない場合（macOS）: `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"` を付けて実行する。
 
 ## Phase 1 でやらないこと
 

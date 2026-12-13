@@ -1,0 +1,119 @@
+package link.greendrop.autoprefix.rule
+
+import link.greendrop.autoprefix.rule.PrefixRule.Decision
+import link.greendrop.autoprefix.rule.PrefixRule.Reason
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** 番号はすべてダミー。 */
+class PrefixRuleTest {
+
+    private val rule = PrefixRule("0000")
+
+    private fun prefixed(number: String) = Decision.Prefixed(number)
+    private fun unchanged(reason: Reason) = Decision.Unchanged(reason)
+
+    // --- 付与する ---
+
+    @Test
+    fun mobile_domestic() {
+        assertEquals(prefixed("000009012345678"), rule.decide("09012345678"))
+        assertEquals(prefixed("000008012345678"), rule.decide("08012345678"))
+        assertEquals(prefixed("000007012345678"), rule.decide("07012345678"))
+    }
+
+    @Test
+    fun mobile_e164() {
+        assertEquals(prefixed("000009012345678"), rule.decide("+819012345678"))
+    }
+
+    @Test
+    fun mobile_with_symbols_and_tel_scheme() {
+        assertEquals(prefixed("000009012345678"), rule.decide("090-1234-5678"))
+        assertEquals(prefixed("000009012345678"), rule.decide("+81 90-1234-5678"))
+        assertEquals(prefixed("000009012345678"), rule.decide("tel:+819012345678"))
+    }
+
+    @Test
+    fun fixedLine() {
+        assertEquals(prefixed("00000312345678"), rule.decide("0312345678"))
+        assertEquals(prefixed("00000612345678"), rule.decide("06-1234-5678"))
+        assertEquals(prefixed("00000312345678"), rule.decide("+81312345678"))
+    }
+
+    @Test
+    fun prefix_with_symbols_is_normalized() {
+        assertEquals(prefixed("000009012345678"), PrefixRule("00-00").decide("09012345678"))
+    }
+
+    // --- 二重付与の防止 ---
+
+    @Test
+    fun already_prefixed() {
+        assertEquals(unchanged(Reason.ALREADY_PREFIXED), rule.decide("000009012345678"))
+        assertEquals(unchanged(Reason.ALREADY_PREFIXED), rule.decide("00000312345678"))
+    }
+
+    // --- 緊急番号・短縮番号 ---
+
+    @Test
+    fun emergency_numbers_are_never_changed() {
+        for (n in listOf("110", "118", "119")) {
+            assertEquals(n, unchanged(Reason.EMERGENCY), rule.decide(n))
+        }
+    }
+
+    @Test
+    fun short_numbers_are_not_changed() {
+        assertEquals(unchanged(Reason.SHORT_NUMBER), rule.decide("104"))
+        assertEquals(unchanged(Reason.SHORT_NUMBER), rule.decide("117"))
+        assertEquals(unchanged(Reason.SHORT_NUMBER), rule.decide("188"))
+    }
+
+    // --- 除外 ---
+
+    @Test
+    fun excluded_special_numbers() {
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0120123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("08001234567"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0570123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("05012345678"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0990123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("00331010"))
+    }
+
+    @Test
+    fun excluded_184_186() {
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("18409012345678"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("18609012345678"))
+    }
+
+    // --- 判定不能は無変更 ---
+
+    @Test
+    fun international_other_than_81() {
+        assertEquals(unchanged(Reason.INTERNATIONAL), rule.decide("+12025550100"))
+    }
+
+    @Test
+    fun unknown_numbers_are_not_changed() {
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("06012345678")) // 060
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("0901234567")) // 090 の 10 桁
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("090123456789")) // 12 桁
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("12345678")) // 先頭 0 なし
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("031234")) // 桁不足
+    }
+
+    @Test
+    fun invalid_input() {
+        assertEquals(unchanged(Reason.INVALID), rule.decide(""))
+        assertEquals(unchanged(Reason.INVALID), rule.decide("abc"))
+        assertEquals(unchanged(Reason.INVALID), rule.decide("+"))
+    }
+
+    @Test
+    fun blank_prefix_never_changes_anything() {
+        assertEquals(unchanged(Reason.NO_PREFIX), PrefixRule("").decide("09012345678"))
+        assertEquals(unchanged(Reason.NO_PREFIX), PrefixRule("abc").decide("09012345678"))
+    }
+}

@@ -12,18 +12,11 @@ description: 変更を確認し、意味のある単位に分けて Conventional
    - `git status`
    - `git diff` と `git diff --staged`（未追跡ファイルは中身も読む）
    - `git log --oneline -5`
-2. 現在のブランチが `main` の場合は、作業内容に合わせたブランチ（例: `feat/prefix-settings`）を `git switch -c <branch>` で作る。`main` には直接コミットしない。
-3. ビルドと単体テストを通す。失敗した場合はコミットせず、結果を報告する。
-
-   ```bash
-   ./gradlew testDebugUnitTest assembleDebug
-   ```
-
-4. 差分とコミットメッセージに、次のものがないことを確認する。見つけた場合はコミットせず、報告する。
-   - 実在の電話番号（コード・テスト・ドキュメントではダミー番号を使う）
-   - `.env`、`local.properties`、署名鍵、API キーなどの認証情報
-5. 変更を目的ごとにグループ分けする。目的の違う変更は別のコミットにする（例: 機能追加と依存更新）。
-6. グループごとに、対象ファイルを指定して `git add` し、コミットする。
+   - `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`（デフォルトブランチ名。失敗する場合は `git symbolic-ref --short refs/remotes/origin/HEAD`）
+2. 現在のブランチがデフォルトブランチまたは `main` の場合は、作業内容に合わせたブランチ（例: `feat/prefix-settings`）を `git switch -c <branch>` で作る。デフォルトブランチと `main` には直接コミットしない。
+3. 差分に `.env`、署名鍵、API キーなどの認証情報がないことを確認する。見つけた場合はコミットせず、報告する。
+4. 変更を目的ごとにグループ分けする。目的の違う変更は別のコミットにする（例: 機能追加と依存更新）。
+5. グループごとに、対象ファイルを指定して `git add` し、コミットする。
 
    ```bash
    git commit -F - <<'EOF'
@@ -35,7 +28,7 @@ description: 変更を確認し、意味のある単位に分けて Conventional
    EOF
    ```
 
-7. 作成したコミットの一覧（ハッシュと件名）を報告する。
+6. 作成したコミットの一覧（ハッシュと件名）を報告する。
 
 ## コミットメッセージの形式
 

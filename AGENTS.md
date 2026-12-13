@@ -32,8 +32,11 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 ## コマンド
 
 - 単体テスト: `./gradlew testDebugUnitTest`
+- lint: `./gradlew lintDebug`
 - ビルド: `./gradlew assembleDebug`
+
+CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つを実行する。
 
 ## Phase 1 でやらないこと
 
-本番アーキテクチャ、設定画面のデザイン、複数プレフィックス・正規表現・SIM ごとの設定、OSS 公開・CI/CD、184・186・050・+81 以外の国際番号の扱いの確定。
+本番アーキテクチャ、設定画面のデザイン、複数プレフィックス・正規表現・SIM ごとの設定、OSS 公開・CD、184・186・050・+81 以外の国際番号の扱いの確定。

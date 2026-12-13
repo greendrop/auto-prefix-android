@@ -12,7 +12,7 @@ description: 変更を確認し、意味のある単位に分けて Conventional
    - `git status`
    - `git diff` と `git diff --staged`（未追跡ファイルは中身も読む）
    - `git log --oneline -5`
-   - `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`（デフォルトブランチ名。失敗する場合は `git symbolic-ref --short refs/remotes/origin/HEAD`）
+   - `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`（デフォルトブランチ名。失敗する場合は `git symbolic-ref --short refs/remotes/origin/HEAD` の結果から先頭の `origin/` を外す）
 2. 現在のブランチがデフォルトブランチまたは `main` の場合は、作業内容に合わせたブランチ（例: `feat/prefix-settings`）を `git switch -c <branch>` で作る。デフォルトブランチと `main` には直接コミットしない。
 3. 差分に `.env`、署名鍵、API キーなどの認証情報がないことを確認する。見つけた場合はコミットせず、報告する。
 4. 変更を目的ごとにグループ分けする。目的の違う変更は別のコミットにする（例: 機能追加と依存更新）。

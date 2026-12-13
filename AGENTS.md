@@ -35,6 +35,12 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 - ビルド: `./gradlew assembleDebug`
 - Java が見つからない場合（macOS）: `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"` を付けて実行する。
 
+## コミットと Pull Request
+
+- コミットは `git-commit`、PR の作成は `github-pr-create` のスキルに従う。
+- スキルを自動で読み込まないツールでは、`.agents/skills/<スキル名>/SKILL.md` を読んで手順に従う。
+- スキルの編集は `.agents/skills/` で行う（`.claude/skills/` はシンボリックリンク）。
+
 ## Phase 1 でやらないこと
 
 本番アーキテクチャ、設定画面のデザイン、複数プレフィックス・正規表現・SIM ごとの設定、OSS 公開・CI/CD、184・186・050・+81 以外の国際番号の扱いの確定。

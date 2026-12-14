@@ -8,6 +8,7 @@ import link.greendrop.autoprefix.core.CallHandle
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.decideCall
 import link.greendrop.autoprefix.log.EventLog
+import link.greendrop.autoprefix.log.FileEventLog
 import link.greendrop.autoprefix.log.callLogMessage
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 
@@ -89,7 +90,7 @@ class PrefixRedirectionService : CallRedirectionService() {
     /** ログの失敗で発信を妨げない。 */
     private fun record(message: String) {
         try {
-            EventLog(this).append(message)
+            FileEventLog(this).append(message)
         } catch (_: Exception) {
         }
     }

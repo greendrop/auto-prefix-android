@@ -4,18 +4,30 @@ import android.content.Context
 import java.io.File
 
 /**
- * `onPlaceCall` の入力・応答・タイムアウトを端末内のファイルだけに記録する。
+ * `onPlaceCall` の入力・応答・タイムアウトの記録。
  *
  * 番号は伏せてから渡すこと（発信の判定は [callLogMessage] を使う）。
- * Logcat には一切出さない。最新 [MAX_LINES] 件だけ残す。
  */
-class EventLog(context: Context) {
-
-    private val file = File(context.applicationContext.filesDir, FILE_NAME)
+interface EventLog {
 
     data class Entry(val timeMillis: Long, val message: String)
 
-    fun append(message: String) {
+    fun append(message: String)
+
+    /** 新しい順。 */
+    fun read(): List<Entry>
+
+    fun clear()
+}
+
+/**
+ * [EventLog] の端末内ファイル実装。Logcat には一切出さない。最新 [MAX_LINES] 件だけ残す。
+ */
+class FileEventLog(context: Context) : EventLog {
+
+    private val file = File(context.applicationContext.filesDir, FILE_NAME)
+
+    override fun append(message: String) {
         synchronized(LOCK) {
             val line = "${System.currentTimeMillis()}\t${message.replace('\n', ' ')}"
             val lines = readLines() + line
@@ -23,15 +35,14 @@ class EventLog(context: Context) {
         }
     }
 
-    /** 新しい順。 */
-    fun read(): List<Entry> = synchronized(LOCK) {
+    override fun read(): List<EventLog.Entry> = synchronized(LOCK) {
         readLines().mapNotNull { line ->
             val t = line.substringBefore('\t').toLongOrNull() ?: return@mapNotNull null
-            Entry(t, line.substringAfter('\t'))
+            EventLog.Entry(t, line.substringAfter('\t'))
         }.asReversed()
     }
 
-    fun clear() {
+    override fun clear() {
         synchronized(LOCK) { file.delete() }
     }
 

@@ -24,9 +24,7 @@ fun decideCall(
     val handles = listOfNotNull(handle, originalHandle)
     if (handles.any { it.scheme != "tel" }) return Decision.Unchanged(Reason.NOT_TEL)
     if (!enabled) return Decision.Unchanged(Reason.DISABLED)
-    if (!networkCountryIso.isNullOrEmpty() && !networkCountryIso.equals("jp", ignoreCase = true)) {
-        return Decision.Unchanged(Reason.OUTSIDE_JAPAN)
-    }
+    if (isOutsideJapan(networkCountryIso)) return Decision.Unchanged(Reason.OUTSIDE_JAPAN)
 
     // 両方が同じ付与結果のときだけ付与する。プレフィックスの検証は PrefixRule が行う。
     val rule = PrefixRule(prefix)
@@ -41,3 +39,7 @@ fun decideCall(
     }
     return decision
 }
+
+/** 国コードが取得できて日本以外のときだけ true。取得できない場合は日本とみなす。 */
+fun isOutsideJapan(networkCountryIso: String?): Boolean =
+    !networkCountryIso.isNullOrEmpty() && !networkCountryIso.equals("jp", ignoreCase = true)

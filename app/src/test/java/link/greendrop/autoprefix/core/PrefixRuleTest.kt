@@ -42,8 +42,8 @@ class PrefixRuleTest {
     }
 
     @Test
-    fun prefix_with_symbols_is_normalized() {
-        assertEquals(prefixed("000009012345678"), PrefixRule("00-00").decide("09012345678"))
+    fun parentheses_and_surrounding_spaces() {
+        assertEquals(prefixed("00000312345678"), rule.decide(" (03) 1234-5678 "))
     }
 
     // --- 二重付与の防止 ---
@@ -83,6 +83,15 @@ class PrefixRuleTest {
     }
 
     @Test
+    fun excluded_0180_0170_020() {
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0180123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0170123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0200123456"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("02001234567"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("+81180123456"))
+    }
+
+    @Test
     fun excluded_184_186() {
         assertEquals(unchanged(Reason.EXCLUDED), rule.decide("18409012345678"))
         assertEquals(unchanged(Reason.EXCLUDED), rule.decide("18609012345678"))
@@ -112,8 +121,32 @@ class PrefixRuleTest {
     }
 
     @Test
-    fun blank_prefix_never_changes_anything() {
+    fun numbers_with_other_characters_are_not_changed() {
+        val numbers = listOf(
+            "09012345678,123",
+            "09012345678;123",
+            "09012345678#",
+            "*09012345678",
+            "090abc12345678",
+            "090.1234.5678",
+            "090+12345678",
+            "++819012345678",
+            "０９０１２３４５６７８", // 全角
+        )
+        for (n in numbers) {
+            assertEquals(n, unchanged(Reason.INVALID), rule.decide(n))
+        }
+    }
+
+    @Test
+    fun empty_prefix_never_changes_anything() {
         assertEquals(unchanged(Reason.NO_PREFIX), PrefixRule("").decide("09012345678"))
-        assertEquals(unchanged(Reason.NO_PREFIX), PrefixRule("abc").decide("09012345678"))
+    }
+
+    @Test
+    fun invalid_prefix_never_changes_anything() {
+        for (p in listOf("abc", "00-00", "00", "110", "09000")) {
+            assertEquals(p, unchanged(Reason.INVALID_PREFIX), PrefixRule(p).decide("09012345678"))
+        }
     }
 }

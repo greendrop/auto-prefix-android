@@ -1,14 +1,15 @@
-package link.greendrop.autoprefix.redirect
+package link.greendrop.autoprefix.telecom
 
 import android.net.Uri
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
+import link.greendrop.autoprefix.core.PrefixRule
 import link.greendrop.autoprefix.log.EventLog
 import link.greendrop.autoprefix.log.NumberMask
-import link.greendrop.autoprefix.rule.PrefixRule
+import link.greendrop.autoprefix.settings.PrefixSettings
 
 /**
- * 発信ごとに呼ばれ、設定中の検証モードに従って応答する（PoC・使い捨て）。
+ * 発信ごとに呼ばれ、付与対象の番号にはプレフィックスを付けて発信し直す。
  *
  * - 5 秒以内に応答しないと発信がキャンセルされるため、重い処理は置かない。
  * - 番号は Logcat に出さない。[EventLog] には下 4 桁以外を伏せて記録する。
@@ -61,33 +62,18 @@ class PrefixRedirectionService : CallRedirectionService() {
         allowInteractive: Boolean,
     ) {
         val start = System.nanoTime()
-        var mode: RedirectMode? = null
-        var confirmFirst: Boolean? = null
-        var actionName: String
+        var actionName = "PlaceUnmodified"
         try {
-            if (number.scheme != "tel") {
-                actionName = "PlaceUnmodified(non-tel)"
-                placeCallUnmodified()
+            val decision = if (number.scheme == "tel") {
+                PrefixRule(PrefixSettings(this).prefix).decide(number.schemeSpecificPart.orEmpty())
             } else {
-                val settings = PocSettings(this)
-                val currentMode = settings.mode
-                val confirm = settings.confirmFirst
-                mode = currentMode
-                confirmFirst = confirm
-                val action = planRedirect(
-                    mode = currentMode,
-                    rule = PrefixRule(settings.prefix),
-                    number = number.schemeSpecificPart.orEmpty(),
-                )
-                actionName = action.javaClass.simpleName
-                when (action) {
-                    RedirectAction.PlaceUnmodified -> placeCallUnmodified()
-                    RedirectAction.Cancel -> cancelCall()
-                    is RedirectAction.Redirect ->
-                        redirectCall(telUri(action.number), account, confirm)
-                    is RedirectAction.Alternate ->
-                        placeCallToAlternateNumber(telUri(action.number), account, confirm)
-                }
+                null
+            }
+            if (decision is PrefixRule.Decision.Prefixed) {
+                redirectCall(telUri(decision.number), account, false)
+                actionName = "Redirect"
+            } else {
+                placeCallUnmodified()
             }
         } catch (e: Exception) {
             // 例外メッセージに番号が含まれうるため、種類だけを記録する。
@@ -97,8 +83,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         val elapsedMs = (System.nanoTime() - start) / 1_000_000
         record(
             "onPlaceCall[$variant] handle=${mask(handle)} original=${original?.let { mask(it) } ?: "-"} " +
-                "scheme=${handle.scheme} interactive=$allowInteractive mode=${mode ?: "-"} " +
-                "confirmFirst=${confirmFirst ?: "-"} action=$actionName elapsed=${elapsedMs}ms",
+                "scheme=${handle.scheme} interactive=$allowInteractive action=$actionName elapsed=${elapsedMs}ms",
         )
     }
 

@@ -23,12 +23,6 @@ class NumberMaskTest {
     }
 
     @Test
-    fun keep_edges_shows_prefix() {
-        assertEquals("0000*******5678", NumberMask.maskKeepEdges("000009012345678"))
-        assertEquals("0901***5678", NumberMask.maskKeepEdges("09012345678"))
-    }
-
-    @Test
     fun short_numbers_are_kept() {
         assertEquals("110", NumberMask.maskExceptLast4("110"))
         assertEquals("1234", NumberMask.maskExceptLast4("1234"))

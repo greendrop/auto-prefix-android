@@ -1,7 +1,7 @@
-package link.greendrop.autoprefix.rule
+package link.greendrop.autoprefix.core
 
-import link.greendrop.autoprefix.rule.PrefixRule.Decision
-import link.greendrop.autoprefix.rule.PrefixRule.Reason
+import link.greendrop.autoprefix.core.PrefixRule.Decision
+import link.greendrop.autoprefix.core.PrefixRule.Reason
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

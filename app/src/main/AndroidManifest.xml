@@ -2,20 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- 通話履歴の観察用（Phase 1 のみ）。Play 配布での可否は別途ポリシーを確認する。 -->
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
-
+    <!-- API 30 以下は allowBackup="false" でバックアップされないため、fullBackupContent は置かない。 -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AutoPrefix">
+        android:theme="@style/Theme.AutoPrefix"
+        tools:ignore="DataExtractionRules">
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.AutoPrefix"
@@ -28,7 +26,7 @@
         </activity>
 
         <service
-            android:name=".redirect.PrefixRedirectionService"
+            android:name=".telecom.PrefixRedirectionService"
             android:exported="true"
             android:permission="android.permission.BIND_CALL_REDIRECTION_SERVICE">
             <intent-filter>

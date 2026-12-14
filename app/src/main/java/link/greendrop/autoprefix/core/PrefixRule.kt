@@ -39,7 +39,7 @@ class PrefixRule(private val prefix: String) {
         /** 除外対象（フリーダイヤル、0570、184・186、050、020 など）。 */
         EXCLUDED,
 
-        /** +81 以外の国際番号。Phase 1 では対象外。 */
+        /** +81 以外の国際番号。対象外。 */
         INTERNATIONAL,
 
         /** 付与対象と確実に判定できない。 */

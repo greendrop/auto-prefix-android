@@ -6,7 +6,7 @@ import java.io.File
 /**
  * `onPlaceCall` の入力・応答・タイムアウトを端末内のファイルだけに記録する。
  *
- * 番号は呼び出し側で [NumberMask.maskExceptLast4] を通してから渡すこと。
+ * 番号は伏せてから渡すこと（発信の判定は [callLogMessage] を使う）。
  * Logcat には一切出さない。最新 [MAX_LINES] 件だけ残す。
  */
 class EventLog(context: Context) {

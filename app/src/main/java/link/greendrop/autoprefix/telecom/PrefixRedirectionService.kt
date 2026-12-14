@@ -3,13 +3,16 @@ package link.greendrop.autoprefix.telecom
 import android.net.Uri
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
-import link.greendrop.autoprefix.core.PrefixRule
+import android.telephony.TelephonyManager
+import link.greendrop.autoprefix.core.CallHandle
+import link.greendrop.autoprefix.core.PrefixRule.Decision
+import link.greendrop.autoprefix.core.decideCall
 import link.greendrop.autoprefix.log.EventLog
-import link.greendrop.autoprefix.log.NumberMask
-import link.greendrop.autoprefix.settings.PrefixSettings
+import link.greendrop.autoprefix.log.callLogMessage
+import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 
 /**
- * 発信ごとに呼ばれ、付与対象の番号にはプレフィックスを付けて発信し直す。
+ * 発信ごとに呼ばれ、[decideCall] が付与すると判定した番号はプレフィックスを付けて発信し直す。
  *
  * - 5 秒以内に応答しないと発信がキャンセルされるため、重い処理は置かない。
  * - 番号は Logcat に出さない。[EventLog] には下 4 桁以外を伏せて記録する。
@@ -24,14 +27,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         allowInteractiveResponse: Boolean,
     ) {
         // 4 引数版の handle は E.164、originalHandle はダイヤルされたままの形式。
-        respond(
-            variant = "4arg",
-            number = originalHandle,
-            handle = handle,
-            original = originalHandle,
-            account = initialPhoneAccount,
-            allowInteractive = allowInteractiveResponse,
-        )
+        respond("4arg", handle, originalHandle, initialPhoneAccount)
     }
 
     override fun onPlaceCall(
@@ -39,55 +35,56 @@ class PrefixRedirectionService : CallRedirectionService() {
         initialPhoneAccount: PhoneAccountHandle,
         allowInteractiveResponse: Boolean,
     ) {
-        respond(
-            variant = "3arg",
-            number = handle,
-            handle = handle,
-            original = null,
-            account = initialPhoneAccount,
-            allowInteractive = allowInteractiveResponse,
-        )
+        respond("3arg", handle, null, initialPhoneAccount)
     }
 
     override fun onRedirectionTimeout() {
         record("onRedirectionTimeout")
     }
 
-    private fun respond(
-        variant: String,
-        number: Uri,
-        handle: Uri,
-        original: Uri?,
-        account: PhoneAccountHandle,
-        allowInteractive: Boolean,
-    ) {
+    private fun respond(variant: String, handle: Uri, originalHandle: Uri?, account: PhoneAccountHandle) {
         val start = System.nanoTime()
-        var actionName = "PlaceUnmodified"
+        var decision: Decision? = null
+        var error: Exception? = null
         try {
-            val decision = if (number.scheme == "tel") {
-                PrefixRule(PrefixSettings(this).prefix).decide(number.schemeSpecificPart.orEmpty())
-            } else {
-                null
-            }
-            if (decision is PrefixRule.Decision.Prefixed) {
-                redirectCall(telUri(decision.number), account, false)
-                actionName = "Redirect"
-            } else {
-                placeCallUnmodified()
+            val result = decide(handle, originalHandle)
+            decision = result
+            when (result) {
+                // 確認ダイアログは出さない。
+                is Decision.Prefixed -> redirectCall(telUri(result.number), account, false)
+                is Decision.Unchanged -> placeCallUnmodified()
             }
         } catch (e: Exception) {
-            // 例外メッセージに番号が含まれうるため、種類だけを記録する。
-            actionName = "Error(${e.javaClass.simpleName}) -> PlaceUnmodified"
+            error = e
             placeCallUnmodified()
         }
         val elapsedMs = (System.nanoTime() - start) / 1_000_000
+        // 記録は応答した後に行う。
         record(
-            "onPlaceCall[$variant] handle=${mask(handle)} original=${original?.let { mask(it) } ?: "-"} " +
-                "scheme=${handle.scheme} interactive=$allowInteractive action=$actionName elapsed=${elapsedMs}ms",
+            callLogMessage(
+                variant = variant,
+                number = handle.schemeSpecificPart.orEmpty(),
+                originalNumber = originalHandle?.schemeSpecificPart,
+                decision = decision,
+                error = error,
+                elapsedMs = elapsedMs,
+            ),
         )
     }
 
-    private fun mask(uri: Uri): String = NumberMask.maskExceptLast4(uri.schemeSpecificPart.orEmpty())
+    private fun decide(handle: Uri, originalHandle: Uri?): Decision {
+        val settings = SharedPreferencesSettingsRepository(this)
+        return decideCall(
+            handle = handle.toCallHandle(),
+            originalHandle = originalHandle?.toCallHandle(),
+            enabled = settings.enabled,
+            prefix = settings.prefix,
+            excludedNumbers = settings.excludedNumbers,
+            networkCountryIso = getSystemService(TelephonyManager::class.java)?.networkCountryIso,
+        )
+    }
+
+    private fun Uri.toCallHandle() = CallHandle(scheme, schemeSpecificPart.orEmpty())
 
     /** ログの失敗で発信を妨げない。 */
     private fun record(message: String) {

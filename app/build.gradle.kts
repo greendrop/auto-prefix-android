@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "link.greendrop.autoprefix"
-        minSdk = 37
+        minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"

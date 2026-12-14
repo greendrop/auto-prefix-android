@@ -1,4 +1,4 @@
-package link.greendrop.autoprefix.rule
+package link.greendrop.autoprefix.core
 
 /**
  * 発信番号にプレフィックスを付与するか判定し、付与後の番号を作る。

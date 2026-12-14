@@ -2,9 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- 通話履歴の観察用（Phase 1 のみ）。Play 配布での可否は別途ポリシーを確認する。 -->
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
-
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -15,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AutoPrefix">
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.AutoPrefix"
@@ -28,7 +25,7 @@
         </activity>
 
         <service
-            android:name=".redirect.PrefixRedirectionService"
+            android:name=".telecom.PrefixRedirectionService"
             android:exported="true"
             android:permission="android.permission.BIND_CALL_REDIRECTION_SERVICE">
             <intent-filter>

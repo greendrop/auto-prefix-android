@@ -97,6 +97,41 @@ class PrefixRuleTest {
         assertEquals(unchanged(Reason.EXCLUDED), rule.decide("18609012345678"))
     }
 
+    @Test
+    fun excluded_international_access_code() {
+        // 010 + 国番号 + 4 桁 = 10 桁。固定電話と同じ桁数でも付与しない。
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("0106831234"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("01012025550100"))
+    }
+
+    // --- 緊急番号まわり ---
+
+    @Test
+    fun emergency_numbers_with_surrounding_forms() {
+        for (n in listOf("tel:110", " 119 ", "1 1 8", "(110)", "-119-")) {
+            assertEquals(n, unchanged(Reason.EMERGENCY), rule.decide(n))
+        }
+    }
+
+    @Test
+    fun emergency_numbers_behind_other_heads_are_not_changed() {
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("184110"))
+        assertEquals(unchanged(Reason.EXCLUDED), rule.decide("186119"))
+        assertEquals(unchanged(Reason.UNKNOWN), rule.decide("+81110"))
+        assertEquals(unchanged(Reason.INVALID), rule.decide("#9110"))
+        assertEquals(unchanged(Reason.INVALID), rule.decide("*110"))
+        assertEquals(unchanged(Reason.INVALID), rule.decide("110,1"))
+    }
+
+    @Test
+    fun emergency_numbers_are_never_changed_for_any_prefix() {
+        for (p in listOf("0000", "0033", "1234", "0077777")) {
+            for (n in listOf("110", "118", "119")) {
+                assertEquals("$p $n", unchanged(Reason.EMERGENCY), PrefixRule(p).decide(n))
+            }
+        }
+    }
+
     // --- 判定不能は無変更 ---
 
     @Test

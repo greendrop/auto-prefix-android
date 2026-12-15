@@ -96,7 +96,8 @@ class PrefixRule(private val prefix: String) {
         n.length == 10 && n[0] == '0' && n[1] in '1'..'9' && n.take(3) !in NumberHeads.MOBILE
 
     private companion object {
+        // 010 は国際電話の識別番号（010 + 国番号 + 番号で 10 桁になりうる）。
         // フリーダイヤル・ナビダイヤル・発信者番号通知設定・IP電話・有料情報サービス・国際/事業者識別番号・テレドーム・伝言ダイヤル・M2M など
-        val EXCLUDED_HEADS = listOf("0120", "0800", "0570", "184", "186", "050", "0990", "00", "0180", "0170", "020")
+        val EXCLUDED_HEADS = listOf("0120", "0800", "0570", "184", "186", "050", "0990", "00", "010", "0180", "0170", "020")
     }
 }

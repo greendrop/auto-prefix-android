@@ -23,15 +23,15 @@ interface EventLog {
 /**
  * [EventLog] の端末内ファイル実装。Logcat には一切出さない。最新 [MAX_LINES] 件だけ残す。
  */
-class FileEventLog(context: Context) : EventLog {
+class FileEventLog(private val file: File, private val maxLines: Int = MAX_LINES) : EventLog {
 
-    private val file = File(context.applicationContext.filesDir, FILE_NAME)
+    constructor(context: Context) : this(File(context.applicationContext.filesDir, FILE_NAME))
 
     override fun append(message: String) {
         synchronized(LOCK) {
             val line = "${System.currentTimeMillis()}\t${message.replace('\n', ' ')}"
             val lines = readLines() + line
-            file.writeText(lines.takeLast(MAX_LINES).joinToString("\n", postfix = "\n"))
+            file.writeText(lines.takeLast(maxLines).joinToString("\n", postfix = "\n"))
         }
     }
 
@@ -49,9 +49,9 @@ class FileEventLog(context: Context) : EventLog {
     private fun readLines(): List<String> =
         if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
 
-    private companion object {
-        const val FILE_NAME = "event_log.txt"
-        const val MAX_LINES = 200
-        val LOCK = Any()
+    companion object {
+        private const val FILE_NAME = "event_log.txt"
+        private const val MAX_LINES = 200
+        private val LOCK = Any()
     }
 }

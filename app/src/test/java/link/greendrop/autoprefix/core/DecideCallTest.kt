@@ -100,4 +100,35 @@ class DecideCallTest {
         val others = setOf("0901234567", "090123456789", "08012345678", "abc")
         assertEquals(prefixed, decide(excludedNumbers = others))
     }
+
+    // --- 保存値が使えない場合（設定が壊れた状態）は、発信を変えない ---
+
+    @Test
+    fun unusable_stored_prefix_never_changes_the_call() {
+        // 空、全角、空白入り、緊急番号・携帯番号始まり、記号入り、短すぎる値。
+        val broken = listOf("", " ", "０００", "00 00", "0000 ", "1101", "0900", "00-00", "00", "null")
+        for (p in broken) {
+            val result = decide(prefix = p)
+            assertEquals(p, true, result is Decision.Unchanged)
+        }
+    }
+
+    @Test
+    fun unusable_excluded_entries_do_not_break_decision() {
+        // 壊れた除外番号は何にも一致せず、例外も出さない。
+        val broken = setOf("", " ", "abc", "+", "tel:", "09012345678,1", "０９０１２３４５６７８")
+        assertEquals(prefixed, decide(excludedNumbers = broken))
+    }
+
+    @Test
+    fun unusable_excluded_entries_do_not_exclude_emergency_decision() {
+        // 除外番号に壊れた値があっても、緊急番号は変わらず緊急番号として扱う。
+        assertEquals(unchanged(Reason.EMERGENCY), decide(tel("110"), tel("110"), excludedNumbers = setOf("", "abc")))
+    }
+
+    @Test
+    fun unparseable_handle_is_not_changed() {
+        assertEquals(unchanged(Reason.INVALID), decide(handle = tel(""), originalHandle = null))
+        assertEquals(unchanged(Reason.INVALID), decide(handle = tel("abc"), originalHandle = null))
+    }
 }

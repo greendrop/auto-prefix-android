@@ -101,15 +101,17 @@ class PrefixRedirectionService : CallRedirectionService() {
         val masked = NumberMask.maskExceptLast4(handle.schemeSpecificPart.orEmpty())
         val settings = SharedPreferencesSettingsRepository(this)
         val prefixA = settings.prefix
-        val prefixB = POC_PREFIX_B
-        val b = PrefixRule(prefixB).decide(handle.schemeSpecificPart.orEmpty())
+        val number = handle.schemeSpecificPart.orEmpty()
+        val b = PrefixRule(POC_PREFIX_B).decide(number)
+        val c = PrefixRule(POC_PREFIX_C).decide(number)
         val holdMs = getSharedPreferences("poc", MODE_PRIVATE).getLong("hold_ms", 4000L)
         fun ms() = (System.nanoTime() - start) / 1_000_000
 
         val pending = PocPicker.Pending(
             maskedNumber = masked,
             labelA = prefixA,
-            labelB = prefixB,
+            labelB = POC_PREFIX_B,
+            labelC = POC_PREFIX_C,
             startNanos = start,
             allowInteractive = true,
         ) { choice, note ->
@@ -118,6 +120,9 @@ class PrefixRedirectionService : CallRedirectionService() {
                     PocPicker.Choice.A -> redirectCall(telUri(a.number), account, false)
                     PocPicker.Choice.B ->
                         if (b is Decision.Prefixed) redirectCall(telUri(b.number), account, false)
+                        else placeCallUnmodified()
+                    PocPicker.Choice.C ->
+                        if (c is Decision.Prefixed) redirectCall(telUri(c.number), account, false)
                         else placeCallUnmodified()
                     PocPicker.Choice.NONE, PocPicker.Choice.TIMEOUT, PocPicker.Choice.ERROR ->
                         placeCallUnmodified()
@@ -171,8 +176,9 @@ class PrefixRedirectionService : CallRedirectionService() {
     }
 
     private companion object {
-        /** PoC 用の 2 つ目のダミー。 */
-        const val POC_PREFIX_B = "0088"
+        /** PoC の選択肢。A は設定画面のプレフィックス（G-Call なら 0063）。 */
+        const val POC_PREFIX_B = "184"
+        const val POC_PREFIX_C = "186"
     }
 
     private fun telUri(number: String): Uri = Uri.fromParts("tel", number, null)

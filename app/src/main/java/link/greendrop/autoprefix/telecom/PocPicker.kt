@@ -9,12 +9,13 @@ import android.os.Looper
  */
 object PocPicker {
 
-    enum class Choice { A, B, NONE, CANCEL, TIMEOUT, ERROR }
+    enum class Choice { A, B, C, NONE, CANCEL, TIMEOUT, ERROR }
 
     class Pending(
         val maskedNumber: String,
         val labelA: String,
         val labelB: String,
+        val labelC: String,
         val startNanos: Long,
         val allowInteractive: Boolean,
         val onChoice: (Choice, String) -> Unit,

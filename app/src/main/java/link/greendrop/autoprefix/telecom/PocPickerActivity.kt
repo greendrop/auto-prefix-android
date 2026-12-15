@@ -25,9 +25,10 @@ class PocPickerActivity : Activity() {
             FileEventLog(this).append("poc activity onCreate at=${ms}ms")
         } catch (_: Exception) {
         }
-        val labels = arrayOf("A: ${p.labelA}", "B: ${p.labelB}", "付けない", "キャンセル")
+        val labels = arrayOf(p.labelA, p.labelB, p.labelC, "付けない", "キャンセル")
         val choices = arrayOf(
-            PocPicker.Choice.A, PocPicker.Choice.B, PocPicker.Choice.NONE, PocPicker.Choice.CANCEL,
+            PocPicker.Choice.A, PocPicker.Choice.B, PocPicker.Choice.C,
+            PocPicker.Choice.NONE, PocPicker.Choice.CANCEL,
         )
         dialog = AlertDialog.Builder(this)
             .setTitle("発信先 ${p.maskedNumber}")

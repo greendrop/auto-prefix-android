@@ -137,17 +137,19 @@ private fun EnabledSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun PrefixSection(state: UiState, onInputChange: (String) -> Unit, onSave: () -> Unit) {
     val changed = state.prefixInput != state.savedPrefix
+    val savedInvalid = !changed && Blocker.INVALID_PREFIX in state.blockers
     Section(R.string.prefix_title) {
         OutlinedTextField(
             value = state.prefixInput,
             onValueChange = onInputChange,
             label = { Text(stringResource(R.string.prefix_label)) },
-            isError = state.prefixError != null,
+            isError = state.prefixError != null || savedInvalid,
             supportingText = {
                 Text(
                     when {
                         state.prefixError != null -> stringResource(state.prefixError.message())
                         changed -> stringResource(R.string.prefix_unsaved)
+                        savedInvalid -> stringResource(R.string.blocker_invalid_prefix)
                         state.savedPrefix.isEmpty() -> stringResource(R.string.prefix_empty)
                         else -> stringResource(R.string.prefix_saved)
                     },
@@ -207,9 +209,10 @@ private fun ExcludedSection(
 private fun CheckSection(state: UiState, onInputChange: (String) -> Unit) {
     Section(R.string.check_title) {
         Text(stringResource(R.string.check_description), style = MaterialTheme.typography.bodySmall)
-        // 結果が出たときに、入力欄と結果をまとめてキーボードより上に出す。
+        // 入力したときに、入力欄と結果をまとめてキーボードより上に出す。
+        // 設定の変更で結果だけが変わったときは、画面を動かさない。
         val bringIntoView = remember { BringIntoViewRequester() }
-        LaunchedEffect(state.checkResult) {
+        LaunchedEffect(state.checkInput) {
             if (state.checkResult != null) bringIntoView.bringIntoView()
         }
         Column(

@@ -21,6 +21,9 @@ object PocPicker {
     ) {
         var activityShownNanos: Long = 0
         var done = false
+
+        /** 表示中の選択画面。解決したら閉じる。 */
+        @Volatile var activity: android.app.Activity? = null
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -43,5 +46,6 @@ object PocPicker {
         }
         if (pending === p) pending = null
         p.onChoice(choice, note)
+        handler.post { p.activity?.finish() }
     }
 }

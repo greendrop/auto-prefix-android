@@ -18,6 +18,7 @@ class PocPickerActivity : Activity() {
             finish()
             return
         }
+        p.activity = this
         p.activityShownNanos = System.nanoTime()
         try {
             val ms = (p.activityShownNanos - p.startNanos) / 1_000_000

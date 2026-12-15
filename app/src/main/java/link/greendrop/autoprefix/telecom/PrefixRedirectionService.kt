@@ -151,7 +151,12 @@ class PrefixRedirectionService : CallRedirectionService() {
             enabled = settings.enabled,
             prefix = settings.prefix,
             excludedNumbers = settings.excludedNumbers,
-            networkCountryIso = getSystemService(TelephonyManager::class.java)?.networkCountryIso,
+            // PoC: エミュレータは国コードが us のため、poc/force_jp=true で日本とみなす。
+            networkCountryIso = if (getSharedPreferences("poc", MODE_PRIVATE).getBoolean("force_jp", false)) {
+                "jp"
+            } else {
+                getSystemService(TelephonyManager::class.java)?.networkCountryIso
+            },
         )
     }
 

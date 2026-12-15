@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +45,9 @@ import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.PrefixRule.Reason
 import link.greendrop.autoprefix.core.PrefixValidator
+import link.greendrop.autoprefix.log.EventLog
+import link.greendrop.autoprefix.log.SLOW_THRESHOLD_MS
+import link.greendrop.autoprefix.log.parseCallLog
 import link.greendrop.autoprefix.telecom.RoleState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -251,10 +255,46 @@ private fun LogSection(state: UiState, onClear: () -> Unit) {
         } else {
             OutlinedButton(onClick = onClear) { Text(stringResource(R.string.log_clear)) }
         }
-        state.logEntries.forEach {
-            Text("${formatTime(it.timeMillis)}  ${it.message}", style = MaterialTheme.typography.bodySmall)
-        }
+        state.logEntries.forEach { LogEntryRow(it) }
     }
+}
+
+@Composable
+private fun LogEntryRow(entry: EventLog.Entry) {
+    val parsed = parseCallLog(entry.message)
+    if (parsed == null) {
+        Text("${formatTime(entry.timeMillis)}  ${entry.message}", style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    val result = stringResource(if (parsed.redirected) R.string.log_result_redirect else R.string.log_result_unmodified)
+    Column {
+        Text(
+            "${formatTime(entry.timeMillis)}  $result",
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (parsed.redirected) MaterialTheme.colorScheme.primary else Color.Unspecified,
+        )
+        parsed.reason?.let {
+            Text(stringResource(R.string.log_reason, logReasonText(it)), style = MaterialTheme.typography.bodySmall)
+        }
+        val original = parsed.original?.let { stringResource(R.string.log_original, it) }.orEmpty()
+        Text(
+            stringResource(R.string.log_number, parsed.handle) + original,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            stringResource(R.string.log_elapsed, parsed.elapsedMs) +
+                if (parsed.slow) stringResource(R.string.log_slow, SLOW_THRESHOLD_MS) else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (parsed.slow) MaterialTheme.colorScheme.error else Color.Unspecified,
+        )
+    }
+}
+
+@Composable
+private fun logReasonText(reason: String): String {
+    if (reason.startsWith("ERROR(")) return stringResource(R.string.log_reason_error, reason.removePrefix("ERROR(").removeSuffix(")"))
+    val known = Reason.entries.firstOrNull { it.name == reason }
+    return if (known != null) stringResource(known.message()) else reason
 }
 
 private fun formatTime(millis: Long): String =

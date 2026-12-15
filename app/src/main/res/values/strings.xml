@@ -59,4 +59,12 @@
     <string name="log_title">直近の判定</string>
     <string name="log_empty">記録はありません</string>
     <string name="log_clear">消去</string>
+    <string name="log_result_redirect">プレフィックスを付けて発信</string>
+    <string name="log_result_unmodified">変更せずに発信</string>
+    <string name="log_reason">理由: %1$s</string>
+    <string name="log_reason_error">処理中にエラーが起きました（%1$s）</string>
+    <string name="log_number">番号: %1$s</string>
+    <string name="log_original">（元の番号: %1$s）</string>
+    <string name="log_elapsed">応答: %1$d ミリ秒</string>
+    <string name="log_slow">（遅い: %1$d ミリ秒超）</string>
 </resources>

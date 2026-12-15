@@ -1,14 +1,17 @@
 package link.greendrop.autoprefix.telecom
 
+import android.content.Intent
 import android.net.Uri
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
 import android.telephony.TelephonyManager
 import link.greendrop.autoprefix.core.CallHandle
+import link.greendrop.autoprefix.core.PrefixRule
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.decideCall
 import link.greendrop.autoprefix.log.EventLog
 import link.greendrop.autoprefix.log.FileEventLog
+import link.greendrop.autoprefix.log.NumberMask
 import link.greendrop.autoprefix.log.callLogMessage
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 
@@ -28,7 +31,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         allowInteractiveResponse: Boolean,
     ) {
         // 4 引数版の handle は E.164、originalHandle はダイヤルされたままの形式。
-        respond("4arg", handle, originalHandle, initialPhoneAccount)
+        respond("4arg", handle, originalHandle, initialPhoneAccount, allowInteractiveResponse)
     }
 
     override fun onPlaceCall(
@@ -36,14 +39,20 @@ class PrefixRedirectionService : CallRedirectionService() {
         initialPhoneAccount: PhoneAccountHandle,
         allowInteractiveResponse: Boolean,
     ) {
-        respond("3arg", handle, null, initialPhoneAccount)
+        respond("3arg", handle, null, initialPhoneAccount, allowInteractiveResponse)
     }
 
     override fun onRedirectionTimeout() {
         record("onRedirectionTimeout")
     }
 
-    private fun respond(variant: String, handle: Uri, originalHandle: Uri?, account: PhoneAccountHandle) {
+    private fun respond(
+        variant: String,
+        handle: Uri,
+        originalHandle: Uri?,
+        account: PhoneAccountHandle,
+        allowInteractive: Boolean,
+    ) {
         val start = System.nanoTime()
         var decision: Decision? = null
         var error: Exception? = null
@@ -51,8 +60,15 @@ class PrefixRedirectionService : CallRedirectionService() {
             val result = decide(handle, originalHandle)
             decision = result
             when (result) {
-                // 確認ダイアログは出さない。
-                is Decision.Prefixed -> redirectCall(telUri(result.number), account, false)
+                is Decision.Prefixed ->
+                    if (allowInteractive) {
+                        // PoC: 応答を保留して選択画面を出す。
+                        holdAndAsk(variant, handle, result, account, start)
+                        return
+                    } else {
+                        record("poc allowInteractive=false -> unmodified")
+                        placeCallUnmodified()
+                    }
                 is Decision.Unchanged -> placeCallUnmodified()
             }
         } catch (e: Exception) {
@@ -72,6 +88,60 @@ class PrefixRedirectionService : CallRedirectionService() {
             ),
         )
     }
+
+    // ---- PoC ここから ----
+
+    private fun holdAndAsk(
+        variant: String,
+        handle: Uri,
+        a: Decision.Prefixed,
+        account: PhoneAccountHandle,
+        start: Long,
+    ) {
+        val masked = NumberMask.maskExceptLast4(handle.schemeSpecificPart.orEmpty())
+        val settings = SharedPreferencesSettingsRepository(this)
+        val prefixA = settings.prefix
+        val prefixB = POC_PREFIX_B
+        val b = PrefixRule(prefixB).decide(handle.schemeSpecificPart.orEmpty())
+        val holdMs = getSharedPreferences("poc", MODE_PRIVATE).getLong("hold_ms", 4000L)
+        fun ms() = (System.nanoTime() - start) / 1_000_000
+
+        val pending = PocPicker.Pending(
+            maskedNumber = masked,
+            labelA = prefixA,
+            labelB = prefixB,
+            startNanos = start,
+            allowInteractive = true,
+        ) { choice, note ->
+            try {
+                when (choice) {
+                    PocPicker.Choice.A -> redirectCall(telUri(a.number), account, false)
+                    PocPicker.Choice.B ->
+                        if (b is Decision.Prefixed) redirectCall(telUri(b.number), account, false)
+                        else placeCallUnmodified()
+                    PocPicker.Choice.NONE, PocPicker.Choice.TIMEOUT, PocPicker.Choice.ERROR ->
+                        placeCallUnmodified()
+                    PocPicker.Choice.CANCEL -> cancelCall()
+                }
+                record("poc $variant $masked resolved=$choice $note at=${ms()}ms hold=${holdMs}ms")
+            } catch (e: Exception) {
+                record("poc $variant resolve failed ${e.javaClass.simpleName} at=${ms()}ms")
+            }
+        }
+        PocPicker.register(pending, holdMs)
+        record("poc $variant $masked held allowInteractive=true hold=${holdMs}ms at=${ms()}ms")
+        try {
+            val intent = Intent(this, PocPickerActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+            startActivity(intent)
+            record("poc startActivity returned at=${ms()}ms")
+        } catch (e: Exception) {
+            record("poc startActivity failed ${e.javaClass.simpleName} at=${ms()}ms")
+            PocPicker.resolve(pending, PocPicker.Choice.ERROR, "startActivity")
+        }
+    }
+
+    // ---- PoC ここまで ----
 
     private fun decide(handle: Uri, originalHandle: Uri?): Decision {
         val settings = SharedPreferencesSettingsRepository(this)
@@ -93,6 +163,11 @@ class PrefixRedirectionService : CallRedirectionService() {
             FileEventLog(this).append(message)
         } catch (_: Exception) {
         }
+    }
+
+    private companion object {
+        /** PoC 用の 2 つ目のダミー。 */
+        const val POC_PREFIX_B = "0088"
     }
 
     private fun telUri(number: String): Uri = Uri.fromParts("tel", number, null)

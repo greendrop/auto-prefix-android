@@ -25,6 +25,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".telecom.PocPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
+
         <service
             android:name=".telecom.PrefixRedirectionService"
             android:exported="true"

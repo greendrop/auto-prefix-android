@@ -51,7 +51,7 @@ class FileEventLog(private val file: File, private val maxLines: Int = MAX_LINES
 
     companion object {
         private const val FILE_NAME = "event_log.txt"
-        const val MAX_LINES = 200
+        private const val MAX_LINES = 200
         private val LOCK = Any()
     }
 }

@@ -68,6 +68,34 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun legacy_enabled_turns_the_dialog_on_even_if_it_is_read_first() {
+        prefs.map["enabled"] = true
+        prefs.map["prefix"] = "0000"
+        assertTrue(repo().showDialog)
+        // 2 回目以降も保たれる。
+        assertTrue(SharedPreferencesSettingsRepository(prefs) { "other" }.showDialog)
+    }
+
+    @Test
+    fun legacy_enabled_with_a_preset_number_turns_the_dialog_on() {
+        prefs.map["enabled"] = true
+        prefs.map["prefix"] = "186"
+        assertTrue(repo().showDialog)
+    }
+
+    @Test
+    fun legacy_disabled_or_unusable_prefix_keeps_the_dialog_off() {
+        prefs.map["enabled"] = false
+        prefs.map["prefix"] = "0000"
+        assertFalse(repo().showDialog)
+
+        prefs.map.clear()
+        prefs.map["enabled"] = true
+        prefs.map["prefix"] = "12"
+        assertFalse(repo().showDialog)
+    }
+
+    @Test
     fun saved_list_and_dialog_flag_are_read_back() {
         val list = listOf(PrefixEntry("a", "会社", "0000", true))
         repo().apply {

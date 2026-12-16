@@ -21,18 +21,27 @@ class SharedPreferencesSettingsRepository(
         set(value) = prefs.edit { putString(KEY_PREFIXES, PrefixListCodec.encode(value)) }
 
     override var showDialog: Boolean
-        get() = prefs.getBoolean(KEY_SHOW_DIALOG, false)
+        get() {
+            // 移行で値が決まることがあるため、先に一覧を読んで移行を済ませる。
+            prefixes
+            return prefs.getBoolean(KEY_SHOW_DIALOG, false)
+        }
         set(value) = prefs.edit { putBoolean(KEY_SHOW_DIALOG, value) }
 
-    /** 以前の設定（`enabled`・`prefix`）から一覧を作って保存し、古い値を消す。 */
+    /**
+     * 以前の設定（`enabled`・`prefix`）から一覧を作って保存し、古い値を消す。
+     * 以前に付与が有効で、引き継げる値があったなら、選択ダイアログも有効にする（更新後も発信に反映されるように）。
+     */
     private fun migrate(): List<PrefixEntry> {
         val list = migrateLegacySettings(
             enabled = prefs.getBoolean(LEGACY_ENABLED, false),
             prefix = prefs.getString(LEGACY_PREFIX, "").orEmpty(),
             newId = newId,
         )
+        val wasActive = prefs.getBoolean(LEGACY_ENABLED, false) && list.any { it.enabled }
         prefs.edit {
             putString(KEY_PREFIXES, PrefixListCodec.encode(list))
+            if (wasActive) putBoolean(KEY_SHOW_DIALOG, true)
             remove(LEGACY_ENABLED)
             remove(LEGACY_PREFIX)
             remove(LEGACY_EXCLUDED_NUMBERS)

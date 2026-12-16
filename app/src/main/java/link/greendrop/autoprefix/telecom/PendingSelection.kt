@@ -8,6 +8,9 @@ sealed interface Selection {
     data object NoPrefix : Selection
     data object Canceled : Selection
     data object TimedOut : Selection
+
+    /** 次の発信が来て、この保留をやめた。前の発信は無変更で発信する。 */
+    data object Replaced : Selection
     data class Failed(val error: Exception) : Selection
 }
 
@@ -70,6 +73,9 @@ class PendingSelection(
         }
     }
 
+    /** 期限までの残り時間。 */
+    fun remainingMs(nowMs: Long): Long = deadlineAtMs - nowMs
+
     /** `onRedirectionTimeout()` のあと。応答はせず、画面だけ閉じる。 */
     fun abandon() {
         synchronized(this) {
@@ -89,11 +95,11 @@ object PendingSelections {
     var current: PendingSelection? = null
         private set
 
-    /** 前の保留が残っていれば、応答せずに閉じてから置き換える。 */
+    /** 前の保留が残っていれば、無変更で応答して閉じてから置き換える（放置して Telecom に中止させない）。 */
     fun set(selection: PendingSelection) {
         val previous = current
         current = selection
-        previous?.abandon()
+        previous?.resolve(Selection.Replaced)
     }
 
     fun clear(selection: PendingSelection) {
@@ -123,3 +129,12 @@ fun holdTimeMs(usedMs: Long, processAgeMs: Long?): Long {
     val hold = minOf(own, telecom)
     return if (hold < MIN_HOLD_MS) 0 else hold
 }
+
+/** 期限までの残りがこれ以下なら、Telecom の時間切れはこの保留の発信のものとみなす。 */
+const val TIMEOUT_MATCH_MS = 1_000L
+
+/**
+ * `onRedirectionTimeout()` が、いまの保留の発信のものか。
+ * どの発信の時間切れかは分からない。前の発信の時間切れが、新しい保留（期限まで遠い）を閉じないようにする。
+ */
+fun isOwnTimeout(remainingMs: Long): Boolean = remainingMs <= TIMEOUT_MATCH_MS

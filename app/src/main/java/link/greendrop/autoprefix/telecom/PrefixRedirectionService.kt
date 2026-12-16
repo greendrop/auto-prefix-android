@@ -51,9 +51,12 @@ class PrefixRedirectionService : CallRedirectionService() {
         respond("3arg", handle, null, initialPhoneAccount, allowInteractiveResponse)
     }
 
+    /** このサービスが保留している発信。 */
+    private var ownPending: PendingSelection? = null
+
     override fun onRedirectionTimeout() {
-        // すでに応答できないため、応答はせず画面だけ閉じる。
-        PendingSelections.current?.abandon()
+        // すでに応答できないため、応答はせず画面だけ閉じる。自分の保留だけを閉じる。
+        ownPending?.let { if (isOwnTimeout(it.remainingMs(SystemClock.elapsedRealtime()))) it.abandon() }
         record("onRedirectionTimeout")
     }
 
@@ -128,9 +131,11 @@ class PrefixRedirectionService : CallRedirectionService() {
         ) { selection ->
             val outcome = respondTo(selection, account)
             PendingSelections.clear(pending)
+            if (ownPending === pending) ownPending = null
             val elapsedMs = (System.nanoTime() - startNanos) / 1_000_000
             record(selectionLogMessage(variant, number, original, outcome, elapsedMs))
         }
+        ownPending = pending
         PendingSelections.set(pending)
         try {
             startActivity(
@@ -151,6 +156,7 @@ class PrefixRedirectionService : CallRedirectionService() {
             }
             Selection.NoPrefix -> placeCallUnmodified().let { SelectionOutcome.NoPrefix }
             Selection.TimedOut -> placeCallUnmodified().let { SelectionOutcome.TimedOut }
+            Selection.Replaced -> placeCallUnmodified().let { SelectionOutcome.Replaced }
             Selection.Canceled -> cancelCall().let { SelectionOutcome.Canceled }
             is Selection.Failed -> placeCallUnmodified().let { SelectionOutcome.Failed(selection.error) }
         }

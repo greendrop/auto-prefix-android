@@ -99,12 +99,14 @@ class PendingSelectionTest {
     }
 
     @Test
-    fun a_new_pending_replaces_and_abandons_the_previous_one() {
+    fun a_new_pending_replaces_the_previous_one_and_answers_it_unmodified() {
         val first = pending()
         PendingSelections.set(first)
         val second = pending()
         PendingSelections.set(second)
         assertTrue(first.done)
+        assertEquals(listOf<Selection>(Selection.Replaced), results)
+        assertTrue(!second.done)
         assertTrue(PendingSelections.current === second)
         PendingSelections.clear(second)
         assertNull(PendingSelections.current)
@@ -126,5 +128,19 @@ class PendingSelectionTest {
         assertEquals(0L, holdTimeMs(usedMs = 30, processAgeMs = 3_800))
         assertEquals(0L, holdTimeMs(usedMs = 0, processAgeMs = 4_400))
         assertEquals(0L, holdTimeMs(usedMs = HOLD_MS, processAgeMs = null))
+    }
+
+    @Test
+    fun a_timeout_closes_only_a_pending_that_is_near_its_own_deadline() {
+        // 前の発信の時間切れが来ても、新しい保留（期限まで遠い）は閉じない。
+        assertTrue(!isOwnTimeout(3_000))
+        assertTrue(isOwnTimeout(1_000))
+        assertTrue(isOwnTimeout(-200))
+    }
+
+    @Test
+    fun remaining_time_counts_down_to_the_deadline() {
+        val p = PendingSelection(listOf(option), "*", 3_500, 10_000, timer) {}
+        assertEquals(2_500L, p.remainingMs(nowMs = 7_500))
     }
 }

@@ -1,5 +1,6 @@
 package link.greendrop.autoprefix.ui
 
+import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.PrefixRule.Reason
 import link.greendrop.autoprefix.core.PrefixValidator
@@ -13,11 +14,15 @@ import org.junit.Test
 /** 番号はすべてダミー。 */
 class MainViewModelTest {
 
-    private class FakeSettings(
-        override var enabled: Boolean = false,
-        override var prefix: String = "",
-        override var excludedNumbers: Set<String> = emptySet(),
-    ) : SettingsRepository
+    private class FakeSettings : SettingsRepository {
+        override var prefixes: List<PrefixEntry> = PrefixEntry.presets()
+        override var showDialog: Boolean = false
+
+        /** 1 画面が操作する 1 件（184・186 以外）。 */
+        private val user get() = prefixes.firstOrNull { !it.isPreset }
+        val enabled: Boolean get() = user?.enabled ?: false
+        val prefix: String get() = user?.number.orEmpty()
+    }
 
     private class FakeEventLog : EventLog {
         val entries = mutableListOf<EventLog.Entry>()
@@ -38,8 +43,7 @@ class MainViewModelTest {
     private val MainViewModel.state get() = uiState.value
 
     private fun ready() {
-        settings.enabled = true
-        settings.prefix = "0000"
+        settings.prefixes = listOf(PrefixEntry("u", "0000", "0000", true)) + PrefixEntry.presets()
     }
 
     @Test
@@ -71,7 +75,7 @@ class MainViewModelTest {
         ready()
         role = RoleState.UNAVAILABLE
         country = "us"
-        settings.prefix = "1"
+        settings.prefixes = listOf(PrefixEntry("u", "1", "1", true))
         assertEquals(
             listOf(Blocker.ROLE_UNAVAILABLE, Blocker.INVALID_PREFIX, Blocker.OUTSIDE_JAPAN),
             viewModel().state.blockers,
@@ -91,7 +95,7 @@ class MainViewModelTest {
 
     @Test
     fun invalid_prefix_is_rejected() {
-        settings.prefix = "0000"
+        ready()
         val vm = viewModel()
         val cases = mapOf(
             "00" to PrefixValidator.Error.TOO_SHORT,
@@ -112,42 +116,12 @@ class MainViewModelTest {
 
     @Test
     fun saving_empty_prefix_unsets_it() {
-        settings.prefix = "0000"
+        ready()
         val vm = viewModel()
         vm.onPrefixInputChange("")
         vm.savePrefix()
         assertEquals("", settings.prefix)
         assertNull(vm.state.prefixError)
-    }
-
-    @Test
-    fun add_and_remove_excluded_numbers() {
-        val vm = viewModel()
-        vm.onExcludedInputChange("+81 90-1234-5678")
-        vm.addExcludedNumber()
-        assertEquals(setOf("09012345678"), settings.excludedNumbers)
-        assertEquals(listOf("09012345678"), vm.state.excludedNumbers)
-        assertEquals("", vm.state.excludedInput)
-
-        vm.removeExcludedNumber("09012345678")
-        assertEquals(emptySet<String>(), settings.excludedNumbers)
-        assertEquals(emptyList<String>(), vm.state.excludedNumbers)
-    }
-
-    @Test
-    fun invalid_or_duplicate_excluded_number_is_rejected() {
-        settings.excludedNumbers = setOf("09012345678")
-        val vm = viewModel()
-
-        vm.onExcludedInputChange("090#")
-        vm.addExcludedNumber()
-        assertEquals(ExcludedNumberError.INVALID, vm.state.excludedError)
-
-        vm.onExcludedInputChange("090-1234-5678")
-        vm.addExcludedNumber()
-        assertEquals(ExcludedNumberError.DUPLICATE, vm.state.excludedError)
-        assertEquals("090-1234-5678", vm.state.excludedInput)
-        assertEquals(setOf("09012345678"), settings.excludedNumbers)
     }
 
     @Test
@@ -158,10 +132,6 @@ class MainViewModelTest {
 
         vm.onCheckInputChange("090-1234-5678")
         assertEquals(Decision.Prefixed("000009012345678"), vm.state.checkResult)
-
-        vm.onExcludedInputChange("09012345678")
-        vm.addExcludedNumber()
-        assertEquals(Decision.Unchanged(Reason.USER_EXCLUDED), vm.state.checkResult)
 
         vm.setEnabled(false)
         assertEquals(Decision.Unchanged(Reason.DISABLED), vm.state.checkResult)

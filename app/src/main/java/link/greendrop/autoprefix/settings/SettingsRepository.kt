@@ -1,5 +1,7 @@
 package link.greendrop.autoprefix.settings
 
+import link.greendrop.autoprefix.core.PrefixEntry
+
 /**
  * 設定の読み書き。
  *
@@ -7,12 +9,9 @@ package link.greendrop.autoprefix.settings
  */
 interface SettingsRepository {
 
-    /** 付与が有効か。既定は無効。 */
-    var enabled: Boolean
+    /** プレフィックスの一覧。並び順は一覧の順。初回は 184・186（オフ）が入っている。 */
+    var prefixes: List<PrefixEntry>
 
-    /** 未設定（空）のときは何も付与しない。 */
-    var prefix: String
-
-    /** 付与しない番号。[link.greendrop.autoprefix.core.PhoneNumber.normalize] を通した値を保存する。 */
-    var excludedNumbers: Set<String>
+    /** 発信のたびに選択ダイアログを出すか。既定はオフ。 */
+    var showDialog: Boolean
 }

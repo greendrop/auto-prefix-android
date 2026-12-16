@@ -17,9 +17,6 @@ enum class Blocker {
     OUTSIDE_JAPAN,
 }
 
-/** 除外番号を追加できない理由。 */
-enum class ExcludedNumberError { INVALID, DUPLICATE }
-
 /**
  * 画面の状態。
  *
@@ -33,10 +30,6 @@ data class UiState(
     /** 入力欄の値。「保存」を押すまで反映しない。 */
     val prefixInput: String,
     val prefixError: PrefixValidator.Error? = null,
-    /** 全桁。本人の確認用。 */
-    val excludedNumbers: List<String>,
-    val excludedInput: String = "",
-    val excludedError: ExcludedNumberError? = null,
     val checkInput: String = "",
     /** [checkInput] に発信した場合の判定。未入力なら null。 */
     val checkResult: Decision? = null,

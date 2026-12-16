@@ -10,7 +10,6 @@ class CallHandle(val scheme: String?, val number: String)
  * 1 回の発信にプレフィックスを付けるかを判定する。
  *
  * @param originalHandle ダイヤルされたままの形式。渡されない端末では null。
- * @param excludedNumbers ユーザーが登録した除外番号。
  * @param networkCountryIso 接続中のネットワークの国コード。取得できなければ null か空。
  */
 fun decideCall(
@@ -18,7 +17,6 @@ fun decideCall(
     originalHandle: CallHandle?,
     enabled: Boolean,
     prefix: String,
-    excludedNumbers: Set<String>,
     networkCountryIso: String?,
 ): Decision {
     val handles = listOfNotNull(handle, originalHandle)
@@ -33,10 +31,6 @@ fun decideCall(
     val decision = decisions.distinct().singleOrNull()
         ?: return Decision.Unchanged(Reason.HANDLE_MISMATCH)
 
-    val number = PhoneNumber.normalize(handle.number)
-    if (excludedNumbers.any { PhoneNumber.normalize(it) == number }) {
-        return Decision.Unchanged(Reason.USER_EXCLUDED)
-    }
     return decision
 }
 

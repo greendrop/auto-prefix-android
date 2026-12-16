@@ -58,9 +58,6 @@ class PrefixRule(private val prefix: String) {
 
         /** `handle` と `originalHandle` の付与結果が食い違う。 */
         HANDLE_MISMATCH,
-
-        /** ユーザーが登録した除外番号。 */
-        USER_EXCLUDED,
     }
 
     /**

@@ -1,12 +1,14 @@
 package link.greendrop.autoprefix.ui
 
 import androidx.lifecycle.ViewModel
+import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import link.greendrop.autoprefix.core.CallHandle
-import link.greendrop.autoprefix.core.PhoneNumber
+import link.greendrop.autoprefix.core.PrefixEntry
+import link.greendrop.autoprefix.core.withEnabled
 import link.greendrop.autoprefix.core.PrefixValidator
 import link.greendrop.autoprefix.core.decideCall
 import link.greendrop.autoprefix.core.isOutsideJapan
@@ -33,10 +35,9 @@ class MainViewModel(
         derive(
             UiState(
                 roleState = roleState(),
-                enabled = settings.enabled,
-                savedPrefix = settings.prefix,
-                prefixInput = settings.prefix,
-                excludedNumbers = settings.excludedNumbers.sorted(),
+                enabled = primary()?.enabled ?: false,
+                savedPrefix = primary()?.number.orEmpty(),
+                prefixInput = primary()?.number.orEmpty(),
                 logEntries = readLog(),
             ),
         ),
@@ -49,8 +50,14 @@ class MainViewModel(
         update { it.copy(roleState = roleState(), logEntries = readLog()) }
     }
 
+    /**
+     * 1 画面のあいだ、操作の対象にする 1 件（184・186 以外で最初の件）。
+     * 一覧の画面ができるまでの暫定。
+     */
+    private fun primary(): PrefixEntry? = settings.prefixes.firstOrNull { !it.isPreset }
+
     fun setEnabled(enabled: Boolean) {
-        settings.enabled = enabled
+        primary()?.let { settings.prefixes = settings.prefixes.withEnabled(it.id, enabled) }
         update { it.copy(enabled = enabled) }
     }
 
@@ -66,31 +73,8 @@ class MainViewModel(
             update { it.copy(prefixError = error) }
             return
         }
-        settings.prefix = prefix
+        savePrimary(prefix)
         update { it.copy(savedPrefix = prefix, prefixError = null) }
-    }
-
-    fun onExcludedInputChange(value: String) {
-        update { it.copy(excludedInput = value, excludedError = null) }
-    }
-
-    fun addExcludedNumber() {
-        val number = PhoneNumber.normalize(_uiState.value.excludedInput)
-        val error = when (number) {
-            null -> ExcludedNumberError.INVALID
-            in settings.excludedNumbers -> ExcludedNumberError.DUPLICATE
-            else -> null
-        }
-        if (number == null || error != null) {
-            update { it.copy(excludedError = error) }
-            return
-        }
-        saveExcludedNumbers(settings.excludedNumbers + number)
-        update { it.copy(excludedInput = "", excludedError = null) }
-    }
-
-    fun removeExcludedNumber(number: String) {
-        saveExcludedNumbers(settings.excludedNumbers - number)
     }
 
     fun onCheckInputChange(value: String) {
@@ -102,9 +86,15 @@ class MainViewModel(
         update { it.copy(logEntries = emptyList()) }
     }
 
-    private fun saveExcludedNumbers(numbers: Set<String>) {
-        settings.excludedNumbers = numbers
-        update { it.copy(excludedNumbers = numbers.sorted()) }
+    /** 空なら取り除く。ない場合は、いまのスイッチの状態で追加する。 */
+    private fun savePrimary(number: String) {
+        val current = primary()
+        val list = settings.prefixes
+        settings.prefixes = when {
+            number.isEmpty() -> list.filterNot { it.id == current?.id }
+            current == null -> listOf(PrefixEntry(UUID.randomUUID().toString(), number, number, _uiState.value.enabled)) + list
+            else -> list.map { if (it.id == current.id) it.copy(number = number, name = if (it.name == it.number) number else it.name) else it }
+        }
     }
 
     private fun readLog() = eventLog.read().take(LOG_LIMIT)
@@ -136,7 +126,6 @@ class MainViewModel(
                 originalHandle = null,
                 enabled = state.enabled,
                 prefix = state.savedPrefix,
-                excludedNumbers = state.excludedNumbers.toSet(),
                 networkCountryIso = countryIso,
             )
         }

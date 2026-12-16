@@ -1,0 +1,54 @@
+package link.greendrop.autoprefix.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 番号はすべてダミー。 */
+class PrefixEntryTest {
+
+    private val a = PrefixEntry("a", "A", "0000", true)
+    private val b = PrefixEntry("b", "B", "0001", false)
+    private val c = PrefixEntry("c", "C", "0002", true)
+
+    @Test
+    fun presets_are_valid_and_off() {
+        val presets = PrefixEntry.presets()
+        assertEquals(listOf("184", "186"), presets.map { it.number })
+        assertTrue(presets.all { !it.enabled && it.isPreset })
+        assertTrue(presets.all { PrefixValidator.validate(it.number) == null })
+        assertTrue(!a.isPreset)
+    }
+
+    @Test
+    fun first_enabled_follows_order() {
+        assertEquals(a, listOf(b, a, c).firstEnabled())
+        assertEquals(c, listOf(b, c, a).firstEnabled())
+        assertNull(listOf(b).firstEnabled())
+        assertNull(emptyList<PrefixEntry>().firstEnabled())
+    }
+
+    @Test
+    fun move_and_remove_and_toggle() {
+        val list = listOf(a, b, c)
+        assertEquals(listOf(b, a, c), list.moved("b", -1))
+        assertEquals(listOf(a, c, b), list.moved("b", 1))
+        assertEquals(list, list.moved("a", -1))
+        assertEquals(list, list.moved("c", 1))
+        assertEquals(list, list.moved("x", 1))
+        assertEquals(listOf(a, c), list.removed("b"))
+        assertEquals(listOf(a, b.copy(enabled = true), c), list.withEnabled("b", true))
+    }
+
+    @Test
+    fun name_validation() {
+        assertEquals(PrefixNameValidator.Error.EMPTY, PrefixNameValidator.validate(""))
+        assertEquals(PrefixNameValidator.Error.EMPTY, PrefixNameValidator.validate("  "))
+        assertNull(PrefixNameValidator.validate("a".repeat(PrefixNameValidator.MAX_LENGTH)))
+        assertEquals(
+            PrefixNameValidator.Error.TOO_LONG,
+            PrefixNameValidator.validate("a".repeat(PrefixNameValidator.MAX_LENGTH + 1)),
+        )
+    }
+}

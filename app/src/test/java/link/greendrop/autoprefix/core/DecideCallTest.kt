@@ -15,9 +15,8 @@ class DecideCallTest {
         originalHandle: CallHandle? = tel("090-1234-5678"),
         enabled: Boolean = true,
         prefix: String = "0000",
-        excludedNumbers: Set<String> = emptySet(),
         networkCountryIso: String? = "jp",
-    ) = decideCall(handle, originalHandle, enabled, prefix, excludedNumbers, networkCountryIso)
+    ) = decideCall(handle, originalHandle, enabled, prefix, networkCountryIso)
 
     private val prefixed = Decision.Prefixed("000009012345678")
     private fun unchanged(reason: Reason) = Decision.Unchanged(reason)
@@ -84,23 +83,6 @@ class DecideCallTest {
         assertEquals(unchanged(Reason.HANDLE_MISMATCH), decide(originalHandle = tel("08012345678")))
     }
 
-    @Test
-    fun user_excluded_number() {
-        for (registered in listOf("09012345678", "090-1234-5678", "+81 90-1234-5678")) {
-            assertEquals(
-                registered,
-                unchanged(Reason.USER_EXCLUDED),
-                decide(excludedNumbers = setOf(registered)),
-            )
-        }
-    }
-
-    @Test
-    fun excluded_numbers_require_exact_match() {
-        val others = setOf("0901234567", "090123456789", "08012345678", "abc")
-        assertEquals(prefixed, decide(excludedNumbers = others))
-    }
-
     // --- 保存値が使えない場合（設定が壊れた状態）は、発信を変えない ---
 
     @Test
@@ -111,19 +93,6 @@ class DecideCallTest {
             val result = decide(prefix = p)
             assertEquals(p, true, result is Decision.Unchanged)
         }
-    }
-
-    @Test
-    fun unusable_excluded_entries_do_not_break_decision() {
-        // 壊れた除外番号は何にも一致せず、例外も出さない。
-        val broken = setOf("", " ", "abc", "+", "tel:", "09012345678,1", "０９０１２３４５６７８")
-        assertEquals(prefixed, decide(excludedNumbers = broken))
-    }
-
-    @Test
-    fun unusable_excluded_entries_do_not_exclude_emergency_decision() {
-        // 除外番号に壊れた値があっても、緊急番号は変わらず緊急番号として扱う。
-        assertEquals(unchanged(Reason.EMERGENCY), decide(tel("110"), tel("110"), excludedNumbers = setOf("", "abc")))
     }
 
     @Test

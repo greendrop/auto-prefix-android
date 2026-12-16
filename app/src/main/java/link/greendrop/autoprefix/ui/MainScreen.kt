@@ -76,12 +76,6 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
         StatusSection(state, onRoleResult = viewModel::refresh)
         EnabledSwitch(state.enabled, viewModel::setEnabled)
         PrefixSection(state, viewModel::onPrefixInputChange, viewModel::savePrefix)
-        ExcludedSection(
-            state,
-            viewModel::onExcludedInputChange,
-            viewModel::addExcludedNumber,
-            viewModel::removeExcludedNumber,
-        )
         CheckSection(state, viewModel::onCheckInputChange)
         LogSection(state, viewModel::clearLog)
     }
@@ -165,47 +159,6 @@ private fun PrefixSection(state: UiState, onInputChange: (String) -> Unit, onSav
             modifier = Modifier.fillMaxWidth(),
         )
         Button(onClick = onSave, enabled = changed) { Text(stringResource(R.string.save)) }
-    }
-}
-
-@Composable
-private fun ExcludedSection(
-    state: UiState,
-    onInputChange: (String) -> Unit,
-    onAdd: () -> Unit,
-    onRemove: (String) -> Unit,
-) {
-    Section(R.string.excluded_title) {
-        Text(stringResource(R.string.excluded_description), style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(
-            value = state.excludedInput,
-            onValueChange = onInputChange,
-            label = { Text(stringResource(R.string.number_label)) },
-            isError = state.excludedError != null,
-            supportingText = state.excludedError?.let { error ->
-                { Text(stringResource(error.message())) }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onAdd() }),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(onClick = onAdd, enabled = state.excludedInput.isNotBlank()) {
-            Text(stringResource(R.string.add))
-        }
-        if (state.excludedNumbers.isEmpty()) {
-            Text(stringResource(R.string.excluded_empty), style = MaterialTheme.typography.bodySmall)
-        }
-        state.excludedNumbers.forEach { number ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(number)
-                TextButton(onClick = { onRemove(number) }) { Text(stringResource(R.string.delete)) }
-            }
-        }
     }
 }
 
@@ -317,11 +270,6 @@ private fun PrefixValidator.Error.message(): Int = when (this) {
     PrefixValidator.Error.MOBILE -> R.string.prefix_error_mobile
 }
 
-private fun ExcludedNumberError.message(): Int = when (this) {
-    ExcludedNumberError.INVALID -> R.string.excluded_error_invalid
-    ExcludedNumberError.DUPLICATE -> R.string.excluded_error_duplicate
-}
-
 private fun Reason.message(): Int = when (this) {
     Reason.NO_PREFIX -> R.string.reason_no_prefix
     Reason.INVALID_PREFIX -> R.string.reason_invalid_prefix
@@ -336,5 +284,4 @@ private fun Reason.message(): Int = when (this) {
     Reason.DISABLED -> R.string.reason_disabled
     Reason.OUTSIDE_JAPAN -> R.string.reason_outside_japan
     Reason.HANDLE_MISMATCH -> R.string.reason_handle_mismatch
-    Reason.USER_EXCLUDED -> R.string.reason_user_excluded
 }

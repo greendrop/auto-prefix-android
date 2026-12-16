@@ -27,11 +27,6 @@
     <string name="prefix_error_mobile">070・080・090 で始まる値は使えません</string>
     <string name="save">保存</string>
 
-    <string name="excluded_title">除外番号</string>
-    <string name="excluded_description">登録した番号には、プレフィックスを付与しません。</string>
-    <string name="excluded_empty">登録はありません</string>
-    <string name="excluded_error_invalid">番号として解釈できません</string>
-    <string name="excluded_error_duplicate">登録済みの番号です</string>
     <string name="number_label">電話番号</string>
     <string name="add">追加</string>
     <string name="delete">削除</string>
@@ -54,7 +49,6 @@
     <string name="reason_disabled">無効になっています</string>
     <string name="reason_outside_japan">日本国外のネットワークに接続しています</string>
     <string name="reason_handle_mismatch">番号の形式によって判定が食い違います</string>
-    <string name="reason_user_excluded">除外番号に登録されています</string>
 
     <string name="log_title">直近の判定</string>
     <string name="log_empty">記録はありません</string>

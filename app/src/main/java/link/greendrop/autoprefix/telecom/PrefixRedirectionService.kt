@@ -7,6 +7,7 @@ import android.telephony.TelephonyManager
 import link.greendrop.autoprefix.core.CallHandle
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.decideCall
+import link.greendrop.autoprefix.core.firstEnabled
 import link.greendrop.autoprefix.log.EventLog
 import link.greendrop.autoprefix.log.FileEventLog
 import link.greendrop.autoprefix.log.callLogMessage
@@ -74,13 +75,13 @@ class PrefixRedirectionService : CallRedirectionService() {
     }
 
     private fun decide(handle: Uri, originalHandle: Uri?): Decision {
-        val settings = SharedPreferencesSettingsRepository(this)
+        // 選択ダイアログができるまでは、並び順で最初の有効なプレフィックスを付ける。
+        val active = SharedPreferencesSettingsRepository(this).prefixes.firstEnabled()
         return decideCall(
             handle = handle.toCallHandle(),
             originalHandle = originalHandle?.toCallHandle(),
-            enabled = settings.enabled,
-            prefix = settings.prefix,
-            excludedNumbers = settings.excludedNumbers,
+            enabled = active != null,
+            prefix = active?.number.orEmpty(),
             networkCountryIso = getSystemService(TelephonyManager::class.java)?.networkCountryIso,
         )
     }

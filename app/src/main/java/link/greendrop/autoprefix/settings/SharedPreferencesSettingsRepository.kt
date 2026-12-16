@@ -1,15 +1,20 @@
 package link.greendrop.autoprefix.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import java.util.UUID
 import link.greendrop.autoprefix.core.PrefixEntry
 
 /** [SettingsRepository] の SharedPreferences 実装。 */
-class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository {
+class SharedPreferencesSettingsRepository(
+    private val prefs: SharedPreferences,
+    private val newId: () -> String = { UUID.randomUUID().toString() },
+) : SettingsRepository {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE),
+    )
 
     override var prefixes: List<PrefixEntry>
         get() = prefs.getString(KEY_PREFIXES, null)?.let(PrefixListCodec::decode) ?: migrate()
@@ -24,7 +29,7 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         val list = migrateLegacySettings(
             enabled = prefs.getBoolean(LEGACY_ENABLED, false),
             prefix = prefs.getString(LEGACY_PREFIX, "").orEmpty(),
-            newId = { UUID.randomUUID().toString() },
+            newId = newId,
         )
         prefs.edit {
             putString(KEY_PREFIXES, PrefixListCodec.encode(list))

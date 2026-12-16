@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import link.greendrop.autoprefix.core.CallHandle
 import link.greendrop.autoprefix.core.PrefixEntry
+import link.greendrop.autoprefix.core.firstEnabled
 import link.greendrop.autoprefix.core.withEnabled
 import link.greendrop.autoprefix.core.PrefixValidator
 import link.greendrop.autoprefix.core.decideCall
@@ -51,10 +52,11 @@ class MainViewModel(
     }
 
     /**
-     * 1 画面のあいだ、操作の対象にする 1 件（184・186 以外で最初の件）。
+     * 1 画面のあいだ、操作の対象にする 1 件。184・186 以外で最初の件。なければ、有効な 184・186。
      * 一覧の画面ができるまでの暫定。
      */
-    private fun primary(): PrefixEntry? = settings.prefixes.firstOrNull { !it.isPreset }
+    private fun primary(): PrefixEntry? =
+        settings.prefixes.firstOrNull { !it.isPreset } ?: settings.prefixes.firstEnabled()
 
     fun setEnabled(enabled: Boolean) {
         primary()?.let { settings.prefixes = settings.prefixes.withEnabled(it.id, enabled) }
@@ -91,8 +93,10 @@ class MainViewModel(
         val current = primary()
         val list = settings.prefixes
         settings.prefixes = when {
+            // 184・186 は消さず、付与をやめる。
+            number.isEmpty() && current?.isPreset == true -> list.withEnabled(current.id, false)
             number.isEmpty() -> list.filterNot { it.id == current?.id }
-            current == null -> listOf(PrefixEntry(UUID.randomUUID().toString(), number, number, _uiState.value.enabled)) + list
+            current == null || current.isPreset -> listOf(PrefixEntry(UUID.randomUUID().toString(), number, number, _uiState.value.enabled)) + list
             else -> list.map { if (it.id == current.id) it.copy(number = number, name = if (it.name == it.number) number else it.name) else it }
         }
     }

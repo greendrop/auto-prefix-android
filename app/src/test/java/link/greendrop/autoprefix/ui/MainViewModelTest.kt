@@ -162,4 +162,28 @@ class MainViewModelTest {
         assertEquals(emptyList<EventLog.Entry>(), vm.state.logEntries)
         assertEquals(emptyList<EventLog.Entry>(), log.read())
     }
+
+    @Test
+    fun enabled_preset_is_shown_and_can_be_replaced() {
+        settings.prefixes = PrefixEntry.presets().map { if (it.number == "186") it.copy(enabled = true) else it }
+        val vm = viewModel()
+        assertEquals("186", vm.state.savedPrefix)
+        assertEquals(true, vm.state.enabled)
+
+        vm.onPrefixInputChange("0000")
+        vm.savePrefix()
+        assertEquals("0000", settings.prefixes.first().number)
+        assertEquals(true, settings.prefixes.first().enabled)
+        // 184・186 は残る。
+        assertEquals(3, settings.prefixes.size)
+    }
+
+    @Test
+    fun clearing_enabled_preset_turns_it_off_without_deleting() {
+        settings.prefixes = PrefixEntry.presets().map { if (it.number == "186") it.copy(enabled = true) else it }
+        val vm = viewModel()
+        vm.onPrefixInputChange("")
+        vm.savePrefix()
+        assertEquals(PrefixEntry.presets(), settings.prefixes)
+    }
 }

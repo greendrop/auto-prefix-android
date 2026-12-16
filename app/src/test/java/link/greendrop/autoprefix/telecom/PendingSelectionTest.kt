@@ -1,0 +1,130 @@
+package link.greendrop.autoprefix.telecom
+
+import link.greendrop.autoprefix.core.PrefixOption
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 番号はすべてダミー。 */
+class PendingSelectionTest {
+
+    private class FakeTimer : Timer {
+        var delayMs: Long? = null
+        var block: (() -> Unit)? = null
+        var canceled = false
+
+        override fun schedule(delayMs: Long, block: () -> Unit): () -> Unit {
+            this.delayMs = delayMs
+            this.block = block
+            return { canceled = true; this.block = null }
+        }
+
+        fun fire() = block?.invoke()
+    }
+
+    private val option = PrefixOption("a", "A社", "0000", "00009012345678")
+    private val timer = FakeTimer()
+    private val results = mutableListOf<Selection>()
+    private var closed = 0
+
+    private fun pending(holdMs: Long = 3_500, onResolved: (Selection) -> Unit = { results += it }) =
+        PendingSelection(listOf(option), "*******5678", holdMs, 0, timer, onResolved).also {
+            it.attach { closed++ }
+        }
+
+    @Test
+    fun waits_for_the_hold_time_and_times_out_as_unmodified() {
+        val p = pending()
+        assertEquals(3_500L, timer.delayMs)
+        assertTrue(results.isEmpty())
+        timer.fire()
+        assertEquals(listOf<Selection>(Selection.TimedOut), results)
+        assertTrue(p.done)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun hold_time_is_below_the_5_second_limit() {
+        assertTrue(HOLD_MS in 3_000L..4_000L)
+    }
+
+    @Test
+    fun choice_responds_once_stops_the_timer_and_closes() {
+        val p = pending()
+        p.resolve(Selection.Chosen(option))
+        assertEquals(1, results.size)
+        assertEquals(option, (results[0] as Selection.Chosen).option)
+        assertTrue(timer.canceled)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun later_events_are_ignored_after_the_first() {
+        val p = pending()
+        p.resolve(Selection.Canceled)
+        p.resolve(Selection.NoPrefix)
+        timer.fire()
+        assertEquals(listOf<Selection>(Selection.Canceled), results)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun screen_is_closed_even_if_responding_throws() {
+        val p = pending(onResolved = { error("boom") })
+        try {
+            p.resolve(Selection.NoPrefix)
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun abandon_closes_without_responding() {
+        val p = pending()
+        p.abandon()
+        p.resolve(Selection.NoPrefix)
+        assertTrue(results.isEmpty())
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun screen_attached_after_resolution_is_closed_at_once() {
+        val p = pending()
+        p.detach()
+        p.resolve(Selection.TimedOut)
+        assertEquals(0, closed)
+        p.attach { closed++ }
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun a_new_pending_replaces_and_abandons_the_previous_one() {
+        val first = pending()
+        PendingSelections.set(first)
+        val second = pending()
+        PendingSelections.set(second)
+        assertTrue(first.done)
+        assertTrue(PendingSelections.current === second)
+        PendingSelections.clear(second)
+        assertNull(PendingSelections.current)
+    }
+
+    @Test
+    fun hold_time_is_the_full_hold_for_a_warm_process() {
+        assertEquals(HOLD_MS - 20, holdTimeMs(usedMs = 20, processAgeMs = null))
+    }
+
+    @Test
+    fun hold_time_is_shortened_right_after_the_process_started() {
+        // 起動から 2 秒: Telecom の残りは 4500 - 2000 - 30
+        assertEquals(2_470L, holdTimeMs(usedMs = 30, processAgeMs = 2_000))
+    }
+
+    @Test
+    fun no_dialog_when_the_process_start_left_too_little_time() {
+        assertEquals(0L, holdTimeMs(usedMs = 30, processAgeMs = 3_800))
+        assertEquals(0L, holdTimeMs(usedMs = 0, processAgeMs = 4_400))
+        assertEquals(0L, holdTimeMs(usedMs = HOLD_MS, processAgeMs = null))
+    }
+}

@@ -61,4 +61,12 @@
     <string name="log_original">（元の番号: %1$s）</string>
     <string name="log_elapsed">応答: %1$d ミリ秒</string>
     <string name="log_slow">（遅い: %1$d ミリ秒超）</string>
+
+    <string name="picker_title">プレフィックスを選択</string>
+    <string name="picker_destination">%1$s に発信。タップするとすぐに発信します</string>
+    <string name="picker_none">プレフィックスなし</string>
+    <string name="picker_note">選ばない場合は、プレフィックスなしで発信します</string>
+    <string name="picker_none_example">%1$s のまま発信</string>
+    <string name="picker_cancel">キャンセル</string>
+    <string name="picker_footer">候補はアプリの設定画面で変更できます</string>
 </resources>

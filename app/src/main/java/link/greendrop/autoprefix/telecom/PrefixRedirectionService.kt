@@ -1,21 +1,32 @@
 package link.greendrop.autoprefix.telecom
 
+import android.app.KeyguardManager
+import android.content.Intent
 import android.net.Uri
+import android.os.Process
+import android.os.SystemClock
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
 import android.telephony.TelephonyManager
 import link.greendrop.autoprefix.core.CallHandle
+import link.greendrop.autoprefix.core.CallPlan
+import link.greendrop.autoprefix.core.PrefixOption
 import link.greendrop.autoprefix.core.PrefixRule.Decision
-import link.greendrop.autoprefix.core.decideCall
-import link.greendrop.autoprefix.core.firstEnabled
+import link.greendrop.autoprefix.core.planCall
 import link.greendrop.autoprefix.log.EventLog
 import link.greendrop.autoprefix.log.FileEventLog
+import link.greendrop.autoprefix.log.NumberMask
+import link.greendrop.autoprefix.log.SelectionOutcome
 import link.greendrop.autoprefix.log.callLogMessage
+import link.greendrop.autoprefix.log.selectionLogMessage
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
+import link.greendrop.autoprefix.ui.PrefixPickerActivity
 
 /**
- * 発信ごとに呼ばれ、[decideCall] が付与すると判定した番号はプレフィックスを付けて発信し直す。
+ * 発信ごとに呼ばれ、[planCall] の結果に従う。
  *
+ * - ダイアログを出さない発信（緊急番号・特番・国外・184・186 付き・オフ・ロック中・音声操作）は、すぐ無変更で応答する。
+ * - ダイアログを出す発信は、選択まで応答を保留する。保留は [HOLD_MS] まで（プロセスの起動直後は、[holdTimeMs] で短くする）。超えたら自分で無変更にする。
  * - 5 秒以内に応答しないと発信がキャンセルされるため、重い処理は置かない。
  * - 番号は Logcat に出さない。[EventLog] には下 4 桁以外を伏せて記録する。
  * - 想定外のときは必ず `placeCallUnmodified()` に倒す。
@@ -29,7 +40,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         allowInteractiveResponse: Boolean,
     ) {
         // 4 引数版の handle は E.164、originalHandle はダイヤルされたままの形式。
-        respond("4arg", handle, originalHandle, initialPhoneAccount)
+        respond("4arg", handle, originalHandle, initialPhoneAccount, allowInteractiveResponse)
     }
 
     override fun onPlaceCall(
@@ -37,64 +48,149 @@ class PrefixRedirectionService : CallRedirectionService() {
         initialPhoneAccount: PhoneAccountHandle,
         allowInteractiveResponse: Boolean,
     ) {
-        respond("3arg", handle, null, initialPhoneAccount)
+        respond("3arg", handle, null, initialPhoneAccount, allowInteractiveResponse)
     }
 
     override fun onRedirectionTimeout() {
+        // すでに応答できないため、応答はせず画面だけ閉じる。
+        PendingSelections.current?.abandon()
         record("onRedirectionTimeout")
     }
 
-    private fun respond(variant: String, handle: Uri, originalHandle: Uri?, account: PhoneAccountHandle) {
-        val start = System.nanoTime()
-        var decision: Decision? = null
-        var error: Exception? = null
+    private fun respond(
+        variant: String,
+        handle: Uri,
+        originalHandle: Uri?,
+        account: PhoneAccountHandle,
+        allowInteractive: Boolean,
+    ) {
+        val startNanos = System.nanoTime()
+        val processAgeMs = coldStartAgeMs()
+        val number = handle.schemeSpecificPart.orEmpty()
+        val original = originalHandle?.schemeSpecificPart
+        fun elapsedMs() = (System.nanoTime() - startNanos) / 1_000_000
+
         try {
-            val result = decide(handle, originalHandle)
-            decision = result
-            when (result) {
-                // 確認ダイアログは出さない。
-                is Decision.Prefixed -> redirectCall(telUri(result.number), account, false)
-                is Decision.Unchanged -> placeCallUnmodified()
+            val settings = SharedPreferencesSettingsRepository(this)
+            val plan = planCall(
+                handle = handle.toCallHandle(),
+                originalHandle = originalHandle?.toCallHandle(),
+                showDialog = settings.showDialog,
+                prefixes = settings.prefixes,
+                networkCountryIso = getSystemService(TelephonyManager::class.java)?.networkCountryIso,
+            )
+            when {
+                plan is CallPlan.Unchanged -> {
+                    placeCallUnmodified()
+                    record(callLogMessage(variant, number, original, Decision.Unchanged(plan.reason), null, elapsedMs()))
+                }
+                plan is CallPlan.Ask && isLocked() -> {
+                    placeCallUnmodified()
+                    record(selectionLogMessage(variant, number, original, SelectionOutcome.Locked, elapsedMs()))
+                }
+                plan is CallPlan.Ask && !allowInteractive -> {
+                    placeCallUnmodified()
+                    record(selectionLogMessage(variant, number, original, SelectionOutcome.NotInteractive, elapsedMs()))
+                }
+                plan is CallPlan.Ask -> {
+                    val holdMs = holdTimeMs((System.nanoTime() - startNanos) / 1_000_000, processAgeMs)
+                    if (holdMs <= 0) {
+                        placeCallUnmodified()
+                        record(selectionLogMessage(variant, number, original, SelectionOutcome.ColdStart, elapsedMs()))
+                    } else {
+                        holdAndAsk(variant, number, original, plan.options, account, startNanos, holdMs)
+                    }
+                }
             }
         } catch (e: Exception) {
-            error = e
-            placeCallUnmodified()
+            safely { placeCallUnmodified() }
+            record(selectionLogMessage(variant, number, original, SelectionOutcome.Failed(e), elapsedMs()))
         }
-        val elapsedMs = (System.nanoTime() - start) / 1_000_000
-        // 記録は応答した後に行う。
-        record(
-            callLogMessage(
-                variant = variant,
-                number = handle.schemeSpecificPart.orEmpty(),
-                originalNumber = originalHandle?.schemeSpecificPart,
-                decision = decision,
-                error = error,
-                elapsedMs = elapsedMs,
-            ),
-        )
     }
 
-    private fun decide(handle: Uri, originalHandle: Uri?): Decision {
-        // 選択ダイアログができるまでは、並び順で最初の有効なプレフィックスを付ける。
-        val active = SharedPreferencesSettingsRepository(this).prefixes.firstEnabled()
-        return decideCall(
-            handle = handle.toCallHandle(),
-            originalHandle = originalHandle?.toCallHandle(),
-            enabled = active != null,
-            prefix = active?.number.orEmpty(),
-            networkCountryIso = getSystemService(TelephonyManager::class.java)?.networkCountryIso,
-        )
+    /** 選択画面を出し、選択・時間切れ・失敗のどれかで 1 回だけ応答する。 */
+    private fun holdAndAsk(
+        variant: String,
+        number: String,
+        original: String?,
+        options: List<PrefixOption>,
+        account: PhoneAccountHandle,
+        startNanos: Long,
+        holdMs: Long,
+    ) {
+        lateinit var pending: PendingSelection
+        pending = PendingSelection(
+            options = options,
+            maskedNumber = NumberMask.maskExceptLast4(number),
+            holdMs = holdMs,
+            deadlineAtMs = SystemClock.elapsedRealtime() + holdMs,
+            timer = HandlerTimer,
+        ) { selection ->
+            val outcome = respondTo(selection, account)
+            PendingSelections.clear(pending)
+            val elapsedMs = (System.nanoTime() - startNanos) / 1_000_000
+            record(selectionLogMessage(variant, number, original, outcome, elapsedMs))
+        }
+        PendingSelections.set(pending)
+        try {
+            startActivity(
+                Intent(this, PrefixPickerActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS),
+            )
+        } catch (e: Exception) {
+            pending.resolve(Selection.Failed(e))
+        }
     }
+
+    /** 選択に従って応答する。うまくいかないときは無変更に倒す。 */
+    private fun respondTo(selection: Selection, account: PhoneAccountHandle): SelectionOutcome = try {
+        when (selection) {
+            is Selection.Chosen -> {
+                redirectCall(telUri(selection.option.number), account, false)
+                SelectionOutcome.Chosen(selection.option.prefix)
+            }
+            Selection.NoPrefix -> placeCallUnmodified().let { SelectionOutcome.NoPrefix }
+            Selection.TimedOut -> placeCallUnmodified().let { SelectionOutcome.TimedOut }
+            Selection.Canceled -> cancelCall().let { SelectionOutcome.Canceled }
+            is Selection.Failed -> placeCallUnmodified().let { SelectionOutcome.Failed(selection.error) }
+        }
+    } catch (e: Exception) {
+        safely { placeCallUnmodified() }
+        SelectionOutcome.Failed(e)
+    }
+
+    /** 画面の状態を確認できないときは、ロック中とみなす（ダイアログを出さない）。 */
+    private fun isLocked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: true
 
     private fun Uri.toCallHandle() = CallHandle(scheme, schemeSpecificPart.orEmpty())
 
-    /** ログの失敗で発信を妨げない。 */
-    private fun record(message: String) {
+    private inline fun safely(block: () -> Unit) {
         try {
-            FileEventLog(this).append(message)
+            block()
         } catch (_: Exception) {
         }
     }
 
+    /** ログの失敗で発信を妨げない。 */
+    private fun record(message: String) {
+        safely { FileEventLog(this).append(message) }
+    }
+
     private fun telUri(number: String): Uri = Uri.fromParts("tel", number, null)
+
+    companion object {
+        private var firstCallHandled = false
+
+        /**
+         * このプロセスで最初の発信で、起動して間もないときだけ、起動してからの時間を返す。
+         * 起動に時間がかかると、Telecom の時間切れまでの残りが短い。
+         */
+        private fun coldStartAgeMs(): Long? {
+            if (firstCallHandled) return null
+            firstCallHandled = true
+            val age = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
+            return age.takeIf { it < TELECOM_DEADLINE_MS }
+        }
+    }
 }

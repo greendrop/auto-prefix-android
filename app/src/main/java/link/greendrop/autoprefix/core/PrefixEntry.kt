@@ -22,8 +22,8 @@ data class PrefixEntry(
 
         /** あらかじめ入っている候補。既定ではオフ。削除・並べ替え・オン/オフは他と同じ。 */
         fun presets(): List<PrefixEntry> = listOf(
-            PrefixEntry(ID_184, "184", "184", enabled = false),
-            PrefixEntry(ID_186, "186", "186", enabled = false),
+            PrefixEntry(ID_184, "非通知（184）", "184", enabled = false),
+            PrefixEntry(ID_186, "番号通知（186）", "186", enabled = false),
         )
     }
 }

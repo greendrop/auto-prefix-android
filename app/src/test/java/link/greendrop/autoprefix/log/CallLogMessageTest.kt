@@ -3,6 +3,8 @@ package link.greendrop.autoprefix.log
 import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.PrefixRule.Reason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 番号はすべてダミー。 */
@@ -79,5 +81,47 @@ class CallLogMessageDiagnosticsTest {
         assertEquals(true, parsed.redirected)
         assertEquals(null, parsed.reason)
         assertEquals(null, parseCallLog("onRedirectionTimeout"))
+    }
+}
+
+class SelectionLogMessageTest {
+
+    private fun message(outcome: SelectionOutcome, elapsedMs: Long = 5) =
+        selectionLogMessage("4arg", "+819012345678", "090-1234-5678", outcome, elapsedMs)
+
+    private val head = "onPlaceCall[4arg] handle=+********5678 original=*******5678 "
+
+    @Test
+    fun each_outcome_has_a_reason_and_masks_the_numbers() {
+        assertEquals(head + "result=Redirect reason=SELECTED(0000) elapsed=5ms", message(SelectionOutcome.Chosen("0000")))
+        assertEquals(head + "result=Unmodified reason=NO_PREFIX_CHOSEN elapsed=5ms", message(SelectionOutcome.NoPrefix))
+        assertEquals(head + "result=Cancel reason=CANCELED elapsed=5ms", message(SelectionOutcome.Canceled))
+        assertEquals(head + "result=Unmodified reason=TIMEOUT elapsed=5ms", message(SelectionOutcome.TimedOut))
+        assertEquals(head + "result=Unmodified reason=LOCKED elapsed=5ms", message(SelectionOutcome.Locked))
+        assertEquals(head + "result=Unmodified reason=NOT_INTERACTIVE elapsed=5ms", message(SelectionOutcome.NotInteractive))
+        assertEquals(head + "result=Unmodified reason=COLD_START elapsed=5ms", message(SelectionOutcome.ColdStart))
+    }
+
+    @Test
+    fun failure_records_only_the_exception_type() {
+        assertEquals(
+            head + "result=Unmodified reason=ERROR(IllegalStateException) elapsed=5ms",
+            message(SelectionOutcome.Failed(IllegalStateException("09012345678"))),
+        )
+    }
+
+    @Test
+    fun waiting_for_the_user_is_not_marked_slow_but_an_immediate_response_is() {
+        assertFalse(message(SelectionOutcome.TimedOut, 3_500).endsWith(" SLOW"))
+        assertFalse(message(SelectionOutcome.Chosen("0000"), 2_000).endsWith(" SLOW"))
+        assertTrue(message(SelectionOutcome.Locked, 101).endsWith(" SLOW"))
+    }
+
+    @Test
+    fun the_screen_can_read_the_message_back() {
+        val parsed = parseCallLog(message(SelectionOutcome.Canceled))!!
+        assertEquals(false, parsed.redirected)
+        assertEquals("CANCELED", parsed.reason)
+        assertEquals(true, parseCallLog(message(SelectionOutcome.Chosen("0000")))!!.redirected)
     }
 }

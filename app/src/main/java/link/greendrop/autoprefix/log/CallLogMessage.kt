@@ -48,7 +48,7 @@ data class ParsedCallLog(
 )
 
 private val CALL_LOG_PATTERN = Regex(
-    """onPlaceCall\[(\S+)] handle=(\S+) original=(\S+) result=(Redirect|Unmodified)""" +
+    """onPlaceCall\[(\S+)] handle=(\S+) original=(\S+) result=(Redirect|Unmodified|Cancel)""" +
         """(?: reason=(\S+))? elapsed=(\d+)ms( $SLOW_MARK)?""",
 )
 
@@ -65,4 +65,58 @@ fun parseCallLog(message: String): ParsedCallLog? {
         elapsedMs = g[6].toLongOrNull() ?: return null,
         slow = g[7].isNotEmpty(),
     )
+}
+
+/** ダイアログを使った発信の結果。 */
+sealed interface SelectionOutcome {
+    /** [prefix] を選んだ。プレフィックスは電話番号ではないので記録してよい。 */
+    data class Chosen(val prefix: String) : SelectionOutcome
+    data object NoPrefix : SelectionOutcome
+    data object Canceled : SelectionOutcome
+    data object TimedOut : SelectionOutcome
+
+    /** 次の発信が来たため、ダイアログをやめて無変更にした。 */
+    data object Replaced : SelectionOutcome
+
+    /** ロック中のため、ダイアログを出さなかった。 */
+    data object Locked : SelectionOutcome
+
+    /** プロセスの起動に時間がかかり、選ぶ時間が残っていないため、ダイアログを出さなかった。 */
+    data object ColdStart : SelectionOutcome
+
+    /** `allowInteractiveResponse=false` のため、ダイアログを出さなかった。 */
+    data object NotInteractive : SelectionOutcome
+    data class Failed(val error: Exception) : SelectionOutcome
+}
+
+/**
+ * ダイアログを使った発信の結果を [EventLog] の 1 行にする。形式は [callLogMessage] と同じ。
+ * 番号は下 4 桁以外を伏せる。例外はメッセージに番号が含まれうるため、種類だけを残す。
+ */
+fun selectionLogMessage(
+    variant: String,
+    number: String,
+    originalNumber: String?,
+    outcome: SelectionOutcome,
+    elapsedMs: Long,
+): String {
+    val result = when (outcome) {
+        is SelectionOutcome.Chosen -> "Redirect reason=SELECTED(${outcome.prefix})"
+        SelectionOutcome.NoPrefix -> "Unmodified reason=NO_PREFIX_CHOSEN"
+        SelectionOutcome.Canceled -> "Cancel reason=CANCELED"
+        SelectionOutcome.TimedOut -> "Unmodified reason=TIMEOUT"
+        SelectionOutcome.Replaced -> "Unmodified reason=REPLACED"
+        SelectionOutcome.Locked -> "Unmodified reason=LOCKED"
+        SelectionOutcome.NotInteractive -> "Unmodified reason=NOT_INTERACTIVE"
+        SelectionOutcome.ColdStart -> "Unmodified reason=COLD_START"
+        is SelectionOutcome.Failed -> "Unmodified reason=ERROR(${outcome.error.javaClass.simpleName})"
+    }
+    val handle = NumberMask.maskExceptLast4(number)
+    val original = originalNumber?.let { NumberMask.maskExceptLast4(it) } ?: "-"
+    // 選択を待った時間は遅さではないので、待たずに応答した場合だけ印を付ける。
+    val waited = outcome is SelectionOutcome.Chosen || outcome == SelectionOutcome.NoPrefix ||
+        outcome == SelectionOutcome.Canceled || outcome == SelectionOutcome.TimedOut ||
+        outcome == SelectionOutcome.Replaced
+    val slow = if (!waited && elapsedMs > SLOW_THRESHOLD_MS) " $SLOW_MARK" else ""
+    return "onPlaceCall[$variant] handle=$handle original=$original result=$result elapsed=${elapsedMs}ms$slow"
 }

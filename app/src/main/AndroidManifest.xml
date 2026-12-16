@@ -36,6 +36,14 @@
             </intent-filter>
         </activity>
 
+        <!-- 権限なしで、電話アプリの上にダイアログだけを出す。別タスクにして、最近使ったアプリには出さない。 -->
+        <activity
+            android:name=".ui.PrefixPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AutoPrefix.Picker" />
+
         <service
             android:name=".telecom.PrefixRedirectionService"
             android:exported="true"

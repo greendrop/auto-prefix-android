@@ -59,6 +59,8 @@ class MainViewModel(
         settings.prefixes.firstOrNull { !it.isPreset } ?: settings.prefixes.firstEnabled()
 
     fun setEnabled(enabled: Boolean) {
+        // 発信は選択ダイアログ経由になった。スイッチの画面ができるまでは、オンにしたときにダイアログも有効にする。
+        if (enabled) settings.showDialog = true
         primary()?.let { settings.prefixes = settings.prefixes.withEnabled(it.id, enabled) }
         update { it.copy(enabled = enabled) }
     }

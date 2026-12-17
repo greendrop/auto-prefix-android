@@ -7,6 +7,8 @@
     <string name="main_banner_off">オフのときは、プレフィックスを付けずにそのまま発信します</string>
     <string name="main_list_title">ダイアログに出すプレフィックス</string>
     <string name="main_list_hint">長押しで並べ替え</string>
+    <string name="main_empty_title">プレフィックスがありません</string>
+    <string name="main_empty_description">「追加」から登録できます。登録するまで、発信はプレフィックスなしでそのままかかります</string>
     <string name="main_add">追加</string>
     <string name="main_settings">設定</string>
     <string name="main_notice_title">まだプレフィックスを付けられません</string>

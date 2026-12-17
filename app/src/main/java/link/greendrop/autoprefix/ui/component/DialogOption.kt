@@ -20,11 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
@@ -34,13 +33,14 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
 
 private val OptionMinHeight = 64.dp
 private val CallIconCircle = 40.dp
+private val NoteIconSize = 16.dp
 
 /**
  * 発信時の選択ダイアログの候補（docs/design-system/components/DialogOption.md）。
  * タップするとすぐに、そのプレフィックスを付けて発信する。
  *
  * @param preview 発信する番号のプレビュー（プレフィックス＋番号）。
- * @param label 読み上げの文言（「〇〇で発信」）。
+ * @param label 読み上げの文言（「〇〇で発信」）。あとにプレビューの番号を続けて読み上げる。
  */
 @Composable
 fun DialogOption(
@@ -60,7 +60,7 @@ fun DialogOption(
                 .heightIn(min = OptionMinHeight)
                 .background(if (selected) colors.primaryContainerSubtle else colors.surfaceDialog)
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = label }
+                .semantics(mergeDescendants = true) { contentDescription = "$label $preview" }
                 .padding(
                     start = AutoPrefixSpacing.space24,
                     end = AutoPrefixSpacing.space20,
@@ -96,8 +96,37 @@ fun DialogOption(
             }
         }
         if (showDivider) {
-            HorizontalDivider(thickness = 1.dp, color = colors.divider)
+            DialogDivider()
         }
+    }
+}
+
+/** 選択ダイアログの区切り線（`divider` の 1px）。見出しと候補、候補と注意書きの境目にも使う。 */
+@Composable
+fun DialogDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier = modifier, thickness = 1.dp, color = AutoPrefixTheme.colors.divider)
+}
+
+/** 選択ダイアログの注意書き（時計のアイコン付き。「選ばない場合は…」）。 */
+@Composable
+fun DialogNote(text: String, modifier: Modifier = Modifier) {
+    val colors = AutoPrefixTheme.colors
+    Row(
+        modifier = modifier.padding(horizontal = AutoPrefixSpacing.space24),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_clock),
+            contentDescription = null,
+            tint = colors.primaryStrong,
+            modifier = Modifier.size(NoteIconSize),
+        )
+        Text(
+            text = text,
+            style = AutoPrefixType.bodySmall.copy(fontWeight = FontWeight.W500),
+            color = colors.primaryStrong,
+        )
     }
 }
 
@@ -116,8 +145,8 @@ fun CountdownBar(remaining: Float, description: String, modifier: Modifier = Mod
             .height(6.dp)
             .background(colors.chipNeutral)
             .semantics {
+                // 毎フレーム変わる進捗は公開しない。TalkBack のイベントで選択肢の読み上げを妨げないため。
                 contentDescription = description
-                progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
             },
     ) {
         Box(

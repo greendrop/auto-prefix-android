@@ -15,30 +15,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.core.PrefixOption
 import link.greendrop.autoprefix.telecom.PendingSelection
 import link.greendrop.autoprefix.telecom.PendingSelections
 import link.greendrop.autoprefix.telecom.Selection
 import link.greendrop.autoprefix.ui.component.CountdownBar
+import link.greendrop.autoprefix.ui.component.DialogDivider
+import link.greendrop.autoprefix.ui.component.DialogNote
 import link.greendrop.autoprefix.ui.component.DialogOption
 import link.greendrop.autoprefix.ui.component.SecondaryButton
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
@@ -148,7 +143,7 @@ private fun PickerContent(
             )
         }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            HorizontalDivider(thickness = 1.dp, color = colors.divider)
+            DialogDivider()
             pending.options.forEach { option ->
                 DialogOption(
                     name = option.name,
@@ -165,23 +160,7 @@ private fun PickerContent(
                 onClick = onNoPrefix,
             )
         }
-        Row(
-            modifier = Modifier.padding(horizontal = AutoPrefixSpacing.space24),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_clock),
-                contentDescription = null,
-                tint = colors.primaryStrong,
-                modifier = Modifier.size(16.dp),
-            )
-            Text(
-                stringResource(R.string.picker_note),
-                style = AutoPrefixType.bodySmall.copy(fontWeight = FontWeight.W500),
-                color = colors.primaryStrong,
-            )
-        }
+        DialogNote(stringResource(R.string.picker_note))
         Row(
             modifier = Modifier
                 .fillMaxWidth()

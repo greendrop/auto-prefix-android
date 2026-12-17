@@ -109,8 +109,8 @@ private fun ComponentCatalogPreview() {
                     preview = "184 090-0000-0000",
                     label = "番号を通知しないで発信",
                     onClick = {},
-                    showDivider = false,
                 )
+                DialogNote("選ばない場合は、プレフィックスなしで発信します")
             }
         }
         CatalogItem("Button") {

@@ -136,4 +136,10 @@
     <string name="picker_option_spoken">%1$s, number ending in %2$s</string>
     <string name="picker_none_spoken">Call number ending in %1$s as is</string>
     <string name="picker_remaining">Time remaining</string>
+
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="licenses_intro_title">This app is open source</string>
+    <string name="licenses_intro_body">The source code is published on GitHub. Tap to open it. Below are the libraries this app uses</string>
+    <string name="licenses_empty">Could not load the license list</string>
+    <string name="licenses_no_text">No license text available</string>
 </resources>

@@ -136,4 +136,10 @@
     <string name="picker_option_spoken">%1$s、下4桁 %2$s</string>
     <string name="picker_none_spoken">下4桁 %1$s のまま発信</string>
     <string name="picker_remaining">残り時間</string>
+
+    <string name="licenses_title">オープンソースライセンス</string>
+    <string name="licenses_intro_title">このアプリはオープンソースです</string>
+    <string name="licenses_intro_body">ソースコードは GitHub で公開しています。タップして開きます。下は、このアプリが使っているライブラリです</string>
+    <string name="licenses_empty">ライセンスの一覧を読み込めませんでした</string>
+    <string name="licenses_no_text">ライセンス本文がありません</string>
 </resources>

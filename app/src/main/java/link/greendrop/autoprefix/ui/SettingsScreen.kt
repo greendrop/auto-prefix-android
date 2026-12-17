@@ -35,7 +35,7 @@ fun SettingsScreen(
     onOpenDiagnostics: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenLanguage: () -> Unit = {},
-    /** オープンソースライセンスの画面（公開前 UI 9）。null の間は、行を押しても進まない。 */
+    /** オープンソースライセンスの画面。null の間は、行を押しても進まない。 */
     onOpenLicenses: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

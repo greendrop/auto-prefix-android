@@ -2,13 +2,9 @@ package link.greendrop.autoprefix.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import androidx.compose.ui.Modifier
@@ -33,9 +28,7 @@ import link.greendrop.autoprefix.core.PrefixOption
 import link.greendrop.autoprefix.telecom.PendingSelection
 import link.greendrop.autoprefix.telecom.PendingSelections
 import link.greendrop.autoprefix.telecom.Selection
-import link.greendrop.autoprefix.ui.component.CountdownBar
 import link.greendrop.autoprefix.ui.component.DialogDivider
-import link.greendrop.autoprefix.ui.component.DialogNote
 import link.greendrop.autoprefix.ui.component.DialogOption
 import link.greendrop.autoprefix.ui.component.SecondaryButton
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
@@ -128,7 +121,6 @@ private fun PickerContent(
             .padding(bottom = AutoPrefixSpacing.space16),
         verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space14),
     ) {
-        RemainingBar(pending)
         Column(
             modifier = Modifier.padding(
                 start = AutoPrefixSpacing.space24,
@@ -172,7 +164,6 @@ private fun PickerContent(
                 onClick = onNoPrefix,
             )
         }
-        DialogNote(stringResource(R.string.picker_note))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -185,25 +176,7 @@ private fun PickerContent(
                 iconRes = R.drawable.ic_phone_off,
             )
         }
-        Text(
-            stringResource(R.string.picker_footer),
-            style = AutoPrefixType.caption,
-            color = colors.inkMuted,
-            modifier = Modifier.padding(horizontal = AutoPrefixSpacing.space24),
-        )
     }
-}
-
-/** 残り時間のバー。期限までの時間で、右から左へ減らす。 */
-@Composable
-private fun RemainingBar(pending: PendingSelection) {
-    val total = pending.holdMs.coerceAtLeast(1)
-    val remainingAtStart = (pending.deadlineAtMs - SystemClock.elapsedRealtime()).coerceIn(0, total)
-    val progress = remember { Animatable(remainingAtStart.toFloat() / total) }
-    LaunchedEffect(Unit) {
-        progress.animateTo(0f, tween(remainingAtStart.toInt(), easing = LinearEasing))
-    }
-    CountdownBar(remaining = progress.value, description = stringResource(R.string.picker_remaining))
 }
 
 private const val REFRONT_DELAY_MS = 300L

@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +21,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
@@ -33,7 +30,6 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
 
 private val OptionMinHeight = 64.dp
 private val CallIconCircle = 40.dp
-private val NoteIconSize = 16.dp
 
 /**
  * 発信時の選択ダイアログの候補（docs/design-system/components/DialogOption.md）。
@@ -109,57 +105,6 @@ fun DialogDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier = modifier, thickness = 1.dp, color = AutoPrefixTheme.colors.divider)
 }
 
-/** 選択ダイアログの注意書き（時計のアイコン付き。「選ばない場合は…」）。 */
-@Composable
-fun DialogNote(text: String, modifier: Modifier = Modifier) {
-    val colors = AutoPrefixTheme.colors
-    Row(
-        modifier = modifier.padding(horizontal = AutoPrefixSpacing.space24),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_clock),
-            contentDescription = null,
-            tint = colors.primaryStrong,
-            modifier = Modifier.size(NoteIconSize),
-        )
-        Text(
-            text = text,
-            style = AutoPrefixType.bodySmall.copy(fontWeight = FontWeight.W500),
-            color = colors.primaryStrong,
-        )
-    }
-}
-
-/**
- * 選択ダイアログの上端の、残り時間のバー。
- * @param remaining 残りの割合（1 = 始まり、0 = 時間切れ）。
- * @param description 読み上げの文言（「残り時間（約3.5秒）」）。
- */
-@Composable
-fun CountdownBar(remaining: Float, description: String, modifier: Modifier = Modifier) {
-    val colors = AutoPrefixTheme.colors
-    val value = remaining.coerceIn(0f, 1f)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .background(colors.chipNeutral)
-            .semantics {
-                // 毎フレーム変わる進捗は公開しない。TalkBack のイベントで選択肢の読み上げを妨げないため。
-                contentDescription = description
-            },
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(value)
-                .fillMaxHeight()
-                .background(colors.primary),
-        )
-    }
-}
-
 @ThemePreviews
 @Composable
 private fun DialogOptionPreview() {
@@ -169,7 +114,6 @@ private fun DialogOptionPreview() {
                 .clip(AutoPrefixRadius.xl)
                 .background(AutoPrefixTheme.colors.surfaceDialog),
         ) {
-            CountdownBar(remaining = 0.6f, description = "残り時間")
             DialogOption(
                 name = "通話サービスA",
                 preview = "0000 090-0000-0000",

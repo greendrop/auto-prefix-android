@@ -61,7 +61,7 @@ Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/`
 | ListRow | `PrefixListRow`・`ListGroup`・`SectionHeader` |
 | SwitchBanner | `SwitchBanner` |
 | Fab | `AddFab` |
-| DialogOption | `DialogOption`・`CountdownBar` |
+| DialogOption | `DialogOption` |
 | NoticeCard | `NoticeCard` |
 | Button | `PrimaryButton`・`SecondaryButton`・`TertiaryButton`・`DestructiveButton`・`AutoPrefixIconButton` |
 

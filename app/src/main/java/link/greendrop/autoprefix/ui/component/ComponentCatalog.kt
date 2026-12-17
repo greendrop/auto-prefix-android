@@ -96,7 +96,6 @@ private fun ComponentCatalogPreview() {
                     .clip(AutoPrefixRadius.xl)
                     .background(AutoPrefixTheme.colors.surfaceDialog),
             ) {
-                CountdownBar(remaining = 0.6f, description = "残り時間")
                 DialogOption(
                     name = "通話サービスA",
                     preview = "0000 090-0000-0000",
@@ -110,7 +109,6 @@ private fun ComponentCatalogPreview() {
                     label = "番号を通知しないで発信",
                     onClick = {},
                 )
-                DialogNote("選ばない場合は、プレフィックスなしで発信します")
             }
         }
         CatalogItem("Button") {

@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import link.greendrop.autoprefix.R
@@ -113,6 +114,9 @@ private fun PickerContent(
     onCancel: () -> Unit,
 ) {
     val colors = AutoPrefixTheme.colors
+    // 伏せ字（*）を TalkBack に 1 つずつ読ませない。読み上げは下 4 桁だけにする。
+    val last4 = pending.maskedNumber.takeLast(4)
+    val destinationSpoken = stringResource(R.string.picker_destination_spoken, last4)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -140,6 +144,9 @@ private fun PickerContent(
                 stringResource(R.string.picker_destination, pending.maskedNumber),
                 style = AutoPrefixType.bodySmall,
                 color = colors.inkMuted,
+                modifier = Modifier.semantics {
+                    contentDescription = destinationSpoken
+                },
             )
         }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
@@ -149,6 +156,7 @@ private fun PickerContent(
                     name = option.name,
                     preview = exampleNumber(option),
                     label = stringResource(R.string.picker_option_label, option.name),
+                    previewDescription = stringResource(R.string.picker_option_spoken, option.prefix, last4),
                     onClick = { onChoose(option) },
                 )
             }
@@ -157,6 +165,7 @@ private fun PickerContent(
                 name = noPrefix,
                 preview = stringResource(R.string.picker_none_example, pending.maskedNumber),
                 label = stringResource(R.string.picker_option_label, noPrefix),
+                previewDescription = stringResource(R.string.picker_none_spoken, last4),
                 onClick = onNoPrefix,
             )
         }

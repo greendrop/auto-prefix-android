@@ -40,7 +40,8 @@ private val NoteIconSize = 16.dp
  * タップするとすぐに、そのプレフィックスを付けて発信する。
  *
  * @param preview 発信する番号のプレビュー（プレフィックス＋番号）。
- * @param label 読み上げの文言（「〇〇で発信」）。あとにプレビューの番号を続けて読み上げる。
+ * @param label 読み上げの文言（「〇〇で発信」）。あとに [previewDescription] を続けて読み上げる。
+ * @param previewDescription プレビューの読み上げ。伏せ字（*）を含む [preview] をそのまま読ませないときに渡す。
  */
 @Composable
 fun DialogOption(
@@ -51,6 +52,7 @@ fun DialogOption(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     showDivider: Boolean = true,
+    previewDescription: String = preview,
 ) {
     val colors = AutoPrefixTheme.colors
     Column(modifier = modifier.fillMaxWidth()) {
@@ -60,7 +62,7 @@ fun DialogOption(
                 .heightIn(min = OptionMinHeight)
                 .background(if (selected) colors.primaryContainerSubtle else colors.surfaceDialog)
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = "$label $preview" }
+                .semantics(mergeDescendants = true) { contentDescription = "$label $previewDescription" }
                 .padding(
                     start = AutoPrefixSpacing.space24,
                     end = AutoPrefixSpacing.space20,

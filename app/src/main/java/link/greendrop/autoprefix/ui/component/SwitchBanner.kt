@@ -37,7 +37,7 @@ fun SwitchBanner(
         modifier = modifier
             .fillMaxWidth()
             .clip(AutoPrefixRadius.lg)
-            .background(colors.primary)
+            .background(if (checked) colors.primary else colors.surface)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 18.dp, vertical = AutoPrefixSpacing.space16),
         verticalAlignment = Alignment.CenterVertically,
@@ -47,16 +47,16 @@ fun SwitchBanner(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space4),
         ) {
-            Text(text = title, style = AutoPrefixType.titleCard, color = colors.onPrimary)
+            Text(text = title, style = AutoPrefixType.titleCard, color = if (checked) colors.onPrimary else colors.ink)
             Text(
                 text = description,
                 style = AutoPrefixType.bodySmall,
-                color = colors.onPrimary,
-                modifier = Modifier.alpha(0.92f),
+                color = if (checked) colors.onPrimary else colors.inkMuted,
+                modifier = Modifier.alpha(if (checked) 0.92f else 1f),
             )
         }
         // 帯全体が切り替えを受けるので、スイッチは表示だけにする。
-        AutoPrefixSwitch(checked = checked, onCheckedChange = null, size = SwitchSize.Large, inverted = true)
+        AutoPrefixSwitch(checked = checked, onCheckedChange = null, size = SwitchSize.Large, inverted = checked)
     }
 }
 

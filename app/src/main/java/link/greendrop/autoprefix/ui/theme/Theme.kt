@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import link.greendrop.autoprefix.settings.ThemeMode
 
 /**
  * アプリのテーマ。色・文字は docs/design-system のデザインシステムに従う。
@@ -26,6 +27,15 @@ fun AutoPrefixTheme(
             content = content,
         )
     }
+}
+
+/** 選んだ配色で、暗い配色にするか。[ThemeMode.SYSTEM] は端末の設定に合わせる。 */
+@Composable
+@ReadOnlyComposable
+fun ThemeMode.isDark(): Boolean = when (this) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
 }
 
 /** 画面からデザインシステムの色を使うための入口（`AutoPrefixTheme.colors.primary` など）。 */

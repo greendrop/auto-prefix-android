@@ -8,11 +8,9 @@ import androidx.core.net.toUri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.log.FileEventLog
-import link.greendrop.autoprefix.settings.ThemeMode
 import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -40,6 +38,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import link.greendrop.autoprefix.telecom.roleState
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
+import link.greendrop.autoprefix.ui.theme.isDark
 
 /**
  * 画面の行き先。Navigation Compose は使わず、状態で切り替える（画面が少なく、行き来が単純なため。依存を増やさない）。
@@ -103,11 +102,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode by settingsViewModel.uiState.collectAsStateWithLifecycle()
-            val darkTheme = when (themeMode.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val darkTheme = themeMode.themeMode.isDark()
             // 端末の設定と違うテーマを選んだとき、ステータスバーとナビゲーションバーの文字色も合わせる。
             DisposableEffect(darkTheme) {
                 val bar = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }

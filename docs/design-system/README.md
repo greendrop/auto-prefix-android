@@ -52,7 +52,20 @@
 - **NoticeCard**：設定が終わっていないときの案内カード。
 - **Button**：塗り・枠線・テキスト・削除の 4 種類と、アイコンボタン。
 
-Compose では、これらを同じ名前の Composable（`PrefixBadge`、`ListRow` など）として作り、画面ではそれを組み合わせる。
+Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/` にある。画面ではこれらを組み合わせ、同じ見た目を画面の中で作り直さない。各ファイルの `@Preview` で、ライトとダークの見本を確認できる。
+
+| デザインシステム | Compose |
+| --- | --- |
+| Switch | `AutoPrefixSwitch`（`SwitchSize.Large` / `Small`） |
+| PrefixBadge | `PrefixBadge` |
+| ListRow | `PrefixListRow`・`ListGroup`・`SectionHeader` |
+| SwitchBanner | `SwitchBanner` |
+| Fab | `AddFab` |
+| DialogOption | `DialogOption`・`CountdownBar` |
+| NoticeCard | `NoticeCard` |
+| Button | `PrimaryButton`・`SecondaryButton`・`TertiaryButton`・`DestructiveButton`・`AutoPrefixIconButton` |
+
+アイコンは `res/drawable` の `ic_add`・`ic_drag_handle`・`ic_phone_line`・`ic_phone_off`・`ic_warning`・`ic_settings`・`ic_arrow_back`・`ic_close`（`docs/design-system/assets/Icons/` の SVG から変換）。
 
 ## 部品の決まり
 

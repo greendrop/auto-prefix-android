@@ -96,6 +96,7 @@ internal fun OnboardingContent(onStart: () -> Unit, modifier: Modifier = Modifie
                 notes = listOf(
                     stringResource(R.string.onboarding_step1_note1),
                     stringResource(R.string.onboarding_step1_note2),
+                    stringResource(R.string.onboarding_step1_note3),
                 ),
             )
             StepCard(

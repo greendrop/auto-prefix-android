@@ -21,6 +21,7 @@
     <string name="onboarding_step1_description">発信時にこのアプリが番号を受け取れるようになります</string>
     <string name="onboarding_step1_note1">次の画面で「自動プレフィックス」を選んでください</string>
     <string name="onboarding_step1_note2">発信の転送アプリは同時に1つだけ設定できます。すでに別のアプリが設定されている場合は置き換わります</string>
+    <string name="onboarding_step1_note3">ボタンを押しても画面が出ない場合は、端末の設定の「デフォルトのアプリ」で、通話リダイレクトにこのアプリを選んでください</string>
     <string name="onboarding_step2_title">プレフィックスを登録</string>
     <string name="onboarding_step2_description">184・186はあらかじめ入っています</string>
     <string name="onboarding_start">設定をはじめる</string>

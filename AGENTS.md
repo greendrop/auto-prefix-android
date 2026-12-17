@@ -24,7 +24,7 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 ## デザイン
 
 - 画面の色・余白・角丸・文字は `docs/design-system/` のデザインシステムに従う。まず `docs/design-system/README.md` を読む。部品の寸法と色は `docs/design-system/components/`、アイコンは `docs/design-system/assets/`。
-- 部品は `ui/component` の Composable（`PrefixListRow`・`SwitchBanner`・`DialogOption`・`PrimaryButton` など）を使う。ない部品が必要なら、まず `ui/component` に `@Preview` 付きで作る。
+- 部品は `ui/component` の Composable（`PrefixListRow`・`SwitchBanner`・`DialogOption`・`PrimaryButton` など）を使う。ない部品が必要なら、まず `ui/component` に `@Preview` 付きで作り、見本帳の `ComponentCatalog.kt` にも並べる。
 - Compose では `ui/theme` の `AutoPrefixTheme.colors`・`AutoPrefixSpacing`・`AutoPrefixRadius`・`AutoPrefixSize`・`AutoPrefixType` を使い、`Color(0xFF…)`・`16.dp`・`15.sp` などの値を画面のコードに直接書かない。
 - 必要な値がトークンにないときは、値を作らず、追加すべきトークンを提案する。トークンを変えるときは `docs/design-system/tokens.json` と `ui/theme` を同じ PR で直す。
 - issue に貼られた画面の画像は見た目の参考にする。値は画像から読み取らず、トークンに当てはめる。

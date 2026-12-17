@@ -1,0 +1,157 @@
+package link.greendrop.autoprefix.ui.component
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
+import link.greendrop.autoprefix.R
+import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
+import link.greendrop.autoprefix.ui.theme.AutoPrefixSpacing
+import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
+import link.greendrop.autoprefix.ui.theme.AutoPrefixType
+
+/*
+ * 部品の見本帳。このファイルを開くと、ui/component の部品をライトとダークで一覧できる。
+ * 部品を追加したら、ここにも並べる。トークンの見本は ui/theme/DesignSystemCatalog.kt。
+ * アプリの画面からは使わない。
+ */
+
+@Preview(name = "ライト", widthDp = 390, heightDp = 1900, showBackground = true, backgroundColor = 0xFFF4F7F7)
+@Preview(
+    name = "ダーク",
+    widthDp = 390,
+    heightDp = 1900,
+    showBackground = true,
+    backgroundColor = 0xFF101515,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun ComponentCatalogPreview() {
+    PreviewSurface {
+        CatalogItem("Switch") {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space16),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AutoPrefixSwitch(checked = true, onCheckedChange = {}, size = SwitchSize.Large)
+                AutoPrefixSwitch(checked = false, onCheckedChange = {}, size = SwitchSize.Large)
+                AutoPrefixSwitch(checked = true, onCheckedChange = {})
+                AutoPrefixSwitch(checked = false, onCheckedChange = {})
+            }
+        }
+        CatalogItem("PrefixBadge") {
+            Row(horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space12)) {
+                PrefixBadge("0000")
+                PrefixBadge("184")
+                PrefixBadge("186")
+            }
+        }
+        CatalogItem("SwitchBanner") {
+            SwitchBanner(
+                title = "発信時に選択ダイアログを表示",
+                description = "標準の電話アプリで発信すると、ここで選んだ候補が表示されます",
+                checked = true,
+                onCheckedChange = {},
+            )
+        }
+        CatalogItem("ListRow") {
+            Column(verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8)) {
+                SectionHeader(title = "ダイアログに出すプレフィックス", hint = "長押しで並べ替え")
+                ListGroup {
+                    PrefixListRow(code = "0000", name = "通話サービスA", enabled = true, onEnabledChange = {}, onClick = {})
+                    PrefixListRow(
+                        code = "184",
+                        name = "番号を通知しない",
+                        enabled = false,
+                        onEnabledChange = {},
+                        onClick = {},
+                        showDivider = false,
+                    )
+                }
+            }
+        }
+        CatalogItem("NoticeCard") {
+            NoticeCard(
+                title = "まだプレフィックスを付けられません",
+                description = "発信の転送アプリに設定されるまで、発信はプレフィックスなしで行われます",
+                itemLabel = "発信の転送アプリ",
+                itemStatus = "未設定",
+                actionLabel = "設定する",
+                onAction = {},
+            )
+        }
+        CatalogItem("DialogOption") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(AutoPrefixRadius.xl)
+                    .background(AutoPrefixTheme.colors.surfaceDialog),
+            ) {
+                CountdownBar(remaining = 0.6f, description = "残り時間")
+                DialogOption(
+                    name = "通話サービスA",
+                    preview = "0000 090-0000-0000",
+                    label = "通話サービスAで発信",
+                    onClick = {},
+                    selected = true,
+                )
+                DialogOption(
+                    name = "番号を通知しない",
+                    preview = "184 090-0000-0000",
+                    label = "番号を通知しないで発信",
+                    onClick = {},
+                    showDivider = false,
+                )
+            }
+        }
+        CatalogItem("Button") {
+            Column(verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PrimaryButton(text = "設定する", onClick = {})
+                    SecondaryButton(text = "キャンセル", onClick = {}, iconRes = R.drawable.ic_phone_off)
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TertiaryButton(text = "すべて表示", onClick = {})
+                    DestructiveButton(text = "削除", onClick = {})
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8)) {
+                    AutoPrefixIconButton(iconRes = R.drawable.ic_settings, contentDescription = "アプリの設定", onClick = {})
+                    AutoPrefixIconButton(iconRes = R.drawable.ic_arrow_back, contentDescription = "戻る", onClick = {})
+                    AutoPrefixIconButton(iconRes = R.drawable.ic_close, contentDescription = "閉じる", onClick = {})
+                }
+            }
+        }
+        CatalogItem("Fab") {
+            AddFab(text = "追加", onClick = {})
+        }
+    }
+}
+
+/** 見本帳の 1 項目。部品の名前を見出しにして、その下に見本を置く。 */
+@Composable
+private fun CatalogItem(name: String, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = AutoPrefixSpacing.space8),
+        verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
+    ) {
+        Text(text = name, style = AutoPrefixType.caption, color = AutoPrefixTheme.colors.inkMuted)
+        content()
+    }
+}

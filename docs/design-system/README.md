@@ -52,7 +52,7 @@
 - **NoticeCard**：設定が終わっていないときの案内カード。
 - **Button**：塗り・枠線・テキスト・削除の 4 種類と、アイコンボタン。
 
-Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/` にある。画面ではこれらを組み合わせ、同じ見た目を画面の中で作り直さない。各ファイルの `@Preview` で、ライトとダークの見本を確認できる。
+Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/` にある。画面ではこれらを組み合わせ、同じ見た目を画面の中で作り直さない。各ファイルの `@Preview` で、ライトとダークの見本を確認できる。全部の部品をまとめて見るときは `ComponentCatalog.kt`、トークンの一覧は `ui/theme/DesignSystemCatalog.kt` を開く。
 
 | デザインシステム | Compose |
 | --- | --- |

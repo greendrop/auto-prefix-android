@@ -2,6 +2,7 @@ package link.greendrop.autoprefix.ui
 
 import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.settings.SettingsRepository
+import link.greendrop.autoprefix.settings.ThemeMode
 import link.greendrop.autoprefix.telecom.RoleState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,6 +16,8 @@ class MainViewModelTest {
         override var prefixes: List<PrefixEntry> = PrefixEntry.presets() + PrefixEntry("u", "仕事", "0000", false)
         override var showDialog: Boolean = false
         override var onboardingDone: Boolean = false
+        override var themeMode: ThemeMode = ThemeMode.SYSTEM
+        override var diagnosticsEnabled: Boolean = false
     }
 
     private val settings = FakeSettings()

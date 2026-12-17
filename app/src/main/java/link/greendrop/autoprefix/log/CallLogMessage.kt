@@ -45,6 +45,8 @@ data class ParsedCallLog(
     val reason: String?,
     val elapsedMs: Long,
     val slow: Boolean,
+    /** 発信を取りやめた（`Cancel`）。 */
+    val canceled: Boolean = false,
 )
 
 private val CALL_LOG_PATTERN = Regex(
@@ -64,6 +66,7 @@ fun parseCallLog(message: String): ParsedCallLog? {
         reason = g[5].ifEmpty { null },
         elapsedMs = g[6].toLongOrNull() ?: return null,
         slow = g[7].isNotEmpty(),
+        canceled = g[4] == "Cancel",
     )
 }
 

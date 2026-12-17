@@ -112,4 +112,24 @@ class SharedPreferencesSettingsRepositoryTest {
         repo().prefixes = emptyList()
         assertEquals(emptyList<PrefixEntry>(), repo().prefixes)
     }
+
+    @Test
+    fun theme_defaults_to_system_and_is_kept() {
+        assertEquals(ThemeMode.SYSTEM, repo().themeMode)
+        repo().themeMode = ThemeMode.DARK
+        assertEquals(ThemeMode.DARK, repo().themeMode)
+    }
+
+    @Test
+    fun unknown_theme_value_falls_back_to_system() {
+        prefs.map["themeMode"] = "SEPIA"
+        assertEquals(ThemeMode.SYSTEM, repo().themeMode)
+    }
+
+    @Test
+    fun diagnostics_is_off_by_default_and_is_kept() {
+        assertFalse(repo().diagnosticsEnabled)
+        repo().diagnosticsEnabled = true
+        assertTrue(repo().diagnosticsEnabled)
+    }
 }

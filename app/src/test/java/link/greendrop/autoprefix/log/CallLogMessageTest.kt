@@ -125,4 +125,14 @@ class SelectionLogMessageTest {
         assertEquals("CANCELED", parsed.reason)
         assertEquals(true, parseCallLog(message(SelectionOutcome.Chosen("0000")))!!.redirected)
     }
+
+    @Test
+    fun parses_cancel_as_canceled_and_not_redirected() {
+        val message = selectionLogMessage("4arg", "09012345678", null, SelectionOutcome.Canceled, 2_000)
+        val parsed = parseCallLog(message)!!
+        assertTrue(parsed.canceled)
+        assertFalse(parsed.redirected)
+        assertEquals("CANCELED", parsed.reason)
+        assertEquals("*******5678", parsed.handle)
+    }
 }

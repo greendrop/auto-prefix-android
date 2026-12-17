@@ -1,6 +1,16 @@
 package link.greendrop.autoprefix.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import androidx.core.net.toUri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.DisposableEffect
+import link.greendrop.autoprefix.R
+import link.greendrop.autoprefix.log.FileEventLog
 import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,15 +38,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import link.greendrop.autoprefix.telecom.roleState
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
+import link.greendrop.autoprefix.ui.theme.isDark
 
 /**
- * 画面の行き先。Navigation Compose は使わず、状態で切り替える（画面が 3 つで、行き来が単純なため。依存を増やさない）。
+ * 画面の行き先。Navigation Compose は使わず、状態で切り替える（画面が少なく、行き来が単純なため。依存を増やさない）。
  * 回転しても残せるように [Serializable] にする。
  */
 private sealed interface Route : Serializable {
     data object Main : Route
 
     data object Add : Route
+
+    data object Settings : Route
+
+    data object Diagnostics : Route
 
     /**
      * @param id 編集する項目。追加なら null。
@@ -71,13 +86,30 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                SettingsViewModel(settings = SharedPreferencesSettingsRepository(app), version = versionText())
+            }
+        }
+    }
+
     private val settings by lazy { SharedPreferencesSettingsRepository(application) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AutoPrefixTheme {
+            val themeMode by settingsViewModel.uiState.collectAsStateWithLifecycle()
+            val darkTheme = themeMode.themeMode.isDark()
+            // 端末の設定と違うテーマを選んだとき、ステータスバーとナビゲーションバーの文字色も合わせる。
+            DisposableEffect(darkTheme) {
+                val bar = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
+                onDispose {}
+            }
+            AutoPrefixTheme(darkTheme = darkTheme) {
                 var route by rememberSaveable { mutableStateOf<Route>(Route.Main) }
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val screenModifier = Modifier
@@ -98,8 +130,30 @@ class MainActivity : ComponentActivity() {
                             viewModel = viewModel,
                             modifier = screenModifier,
                             onAdd = { route = Route.Add },
+                            onOpenSettings = { route = Route.Settings },
                             onEdit = { id -> route = Route.Edit(id, null, "", "", fromAdd = false, nonce = System.nanoTime()) },
                         )
+                        Route.Settings -> {
+                            BackHandler { route = Route.Main }
+                            SettingsScreen(
+                                viewModel = settingsViewModel,
+                                onBack = { route = Route.Main },
+                                onOpenLink = ::openLink,
+                                onOpenDiagnostics = { route = Route.Diagnostics },
+                                modifier = screenModifier,
+                            )
+                        }
+                        Route.Diagnostics -> {
+                            BackHandler { route = Route.Settings }
+                            val diagnosticsViewModel: DiagnosticsViewModel = viewModel {
+                                DiagnosticsViewModel(settings = settings, log = FileEventLog(application))
+                            }
+                            DiagnosticsScreen(
+                                viewModel = diagnosticsViewModel,
+                                onBack = { route = Route.Settings },
+                                modifier = screenModifier,
+                            )
+                        }
                         Route.Add -> {
                             BackHandler { route = Route.Main }
                             AddPrefixScreen(
@@ -132,6 +186,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    /** 「バージョン」に出す `versionName (versionCode)`。読めないときは空にする。 */
+    private fun versionText(): String = try {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        getString(R.string.settings_version_value, info.versionName.orEmpty(), info.longVersionCode)
+    } catch (_: PackageManager.NameNotFoundException) {
+        ""
+    }
+
+    /** 外部リンクはブラウザで開く。開けるアプリがないときは知らせる。 */
+    private fun openLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.settings_link_failed, Toast.LENGTH_SHORT).show()
         }
     }
 }

@@ -32,6 +32,14 @@ class SharedPreferencesSettingsRepository(
         get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
         set(value) = prefs.edit { putBoolean(KEY_ONBOARDING_DONE, value) }
 
+    override var themeMode: ThemeMode
+        get() = ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME_MODE, null) } ?: ThemeMode.SYSTEM
+        set(value) = prefs.edit { putString(KEY_THEME_MODE, value.name) }
+
+    override var diagnosticsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_DIAGNOSTICS, false)
+        set(value) = prefs.edit { putBoolean(KEY_DIAGNOSTICS, value) }
+
     /**
      * 以前の設定（`enabled`・`prefix`）から一覧を作って保存し、古い値を消す。
      * 以前に付与が有効で、引き継げる値があったなら、選択ダイアログも有効にする（更新後も発信に反映されるように）。
@@ -58,6 +66,8 @@ class SharedPreferencesSettingsRepository(
         const val KEY_PREFIXES = "prefixes"
         const val KEY_SHOW_DIALOG = "showDialog"
         const val KEY_ONBOARDING_DONE = "onboardingDone"
+        const val KEY_THEME_MODE = "themeMode"
+        const val KEY_DIAGNOSTICS = "diagnosticsEnabled"
         const val LEGACY_ENABLED = "enabled"
         const val LEGACY_PREFIX = "prefix"
         const val LEGACY_EXCLUDED_NUMBERS = "excludedNumbers"

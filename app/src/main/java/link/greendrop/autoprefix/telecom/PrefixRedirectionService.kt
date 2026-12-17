@@ -15,6 +15,7 @@ import link.greendrop.autoprefix.core.PrefixRule.Decision
 import link.greendrop.autoprefix.core.planCall
 import link.greendrop.autoprefix.log.EventLog
 import link.greendrop.autoprefix.log.FileEventLog
+import link.greendrop.autoprefix.log.GatedEventLog
 import link.greendrop.autoprefix.log.NumberMask
 import link.greendrop.autoprefix.log.SelectionOutcome
 import link.greendrop.autoprefix.log.callLogMessage
@@ -180,7 +181,10 @@ class PrefixRedirectionService : CallRedirectionService() {
 
     /** ログの失敗で発信を妨げない。 */
     private fun record(message: String) {
-        safely { FileEventLog(this).append(message) }
+        safely {
+            val settings = SharedPreferencesSettingsRepository(this)
+            GatedEventLog(FileEventLog(this)) { settings.diagnosticsEnabled }.append(message)
+        }
     }
 
     private fun telUri(number: String): Uri = Uri.fromParts("tel", number, null)

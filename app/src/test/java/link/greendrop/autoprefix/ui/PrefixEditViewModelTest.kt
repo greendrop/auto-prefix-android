@@ -3,6 +3,7 @@ package link.greendrop.autoprefix.ui
 import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.core.PrefixNameValidator
 import link.greendrop.autoprefix.settings.SettingsRepository
+import link.greendrop.autoprefix.settings.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +20,8 @@ class PrefixEditViewModelTest {
         )
         override var showDialog: Boolean = false
         override var onboardingDone: Boolean = false
+        override var themeMode: ThemeMode = ThemeMode.SYSTEM
+        override var diagnosticsEnabled: Boolean = false
     }
 
     private val settings = FakeSettings()

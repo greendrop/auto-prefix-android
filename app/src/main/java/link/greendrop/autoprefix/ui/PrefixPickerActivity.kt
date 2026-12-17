@@ -20,7 +20,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.remember
+import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
+import link.greendrop.autoprefix.settings.ThemeMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -71,7 +74,14 @@ class PrefixPickerActivity : ComponentActivity() {
         )
 
         setContent {
-            AutoPrefixTheme {
+            val themeMode = remember { SharedPreferencesSettingsRepository(this).themeMode }
+            AutoPrefixTheme(
+                darkTheme = when (themeMode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                },
+            ) {
                 PickerContent(
                     pending = p,
                     onChoose = { p.resolve(Selection.Chosen(it)) },

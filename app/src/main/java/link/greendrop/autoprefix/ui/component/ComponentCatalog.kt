@@ -25,11 +25,11 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
  * アプリの画面からは使わない。
  */
 
-@Preview(name = "ライト", widthDp = 390, heightDp = 2600, showBackground = true, backgroundColor = 0xFFF4F7F7)
+@Preview(name = "ライト", widthDp = 390, heightDp = 3400, showBackground = true, backgroundColor = 0xFFF4F7F7)
 @Preview(
     name = "ダーク",
     widthDp = 390,
-    heightDp = 2600,
+    heightDp = 3400,
     showBackground = true,
     backgroundColor = 0xFF101515,
     uiMode = Configuration.UI_MODE_NIGHT_YES,
@@ -162,6 +162,23 @@ private fun ComponentCatalogPreview() {
         }
         CatalogItem("Fab") {
             AddFab(text = "追加", onClick = {})
+        }
+        CatalogItem("Settings（設定の行・3 択・スイッチのカード）") {
+            ListGroup {
+                SettingsRow(title = "言語", subtitle = "システムのデフォルト（日本語）", leadingIconRes = R.drawable.ic_language, trailing = SettingsTrailing.Chevron)
+                SegmentedRow(title = "テーマ", leadingIconRes = R.drawable.ic_theme, options = listOf("システム", "ライト", "ダーク"), selectedIndex = 1, onSelect = {})
+                SettingsRow(title = "利用規約", trailing = SettingsTrailing.External, onClick = {})
+                SettingsRow(title = "バージョン", trailing = SettingsTrailing.Value("1.0 (1)"), showDivider = false)
+            }
+            SwitchCard(title = "判定を記録する", description = "オフのときは記録しません", checked = false, onCheckedChange = {})
+        }
+        CatalogItem("Diagnostics（記録の行・空の表示）") {
+            DiagnosticLogRow(time = "12/16 22:41:05", number = "*******5678", result = "付与", resultTone = LogChipTone.Positive, reason = "選択：184", elapsed = "12ms")
+            DiagnosticLogRow(
+                time = "12/16 21:10:32", number = "*******1234", result = "そのまま", resultTone = LogChipTone.Neutral,
+                reason = "無効", elapsed = "143ms", slowLabel = "遅い",
+            )
+            EmptyStateCard(title = "記録はありません", iconRes = R.drawable.ic_log_empty)
         }
     }
 }

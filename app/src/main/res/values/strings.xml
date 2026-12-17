@@ -69,4 +69,6 @@
     <string name="picker_none_example">%1$s のまま発信</string>
     <string name="picker_cancel">キャンセル</string>
     <string name="picker_footer">候補はアプリの設定画面で変更できます</string>
+    <string name="picker_option_label">%1$s で発信</string>
+    <string name="picker_remaining">残り時間</string>
 </resources>

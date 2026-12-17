@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.log.FileEventLog
 import androidx.activity.compose.BackHandler
@@ -189,7 +190,7 @@ class MainActivity : AppCompatActivity() {
                             val library = libraries.libraries?.firstOrNull { it.id == current.id }
                             if (library == null) {
                                 // 読み込み前に回転などで戻ってきたときは、一覧へ返す。
-                                route = Route.Licenses
+                                LaunchedEffect(Unit) { route = Route.Licenses }
                             } else {
                                 LicenseDetailScreen(
                                     library = library,

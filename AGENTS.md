@@ -21,6 +21,13 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 - **多言語**: 日本語と English。文字列は文字列リソースにする。
 - **判定の記録（診断）**: メイン画面から外し、設定画面の「診断」に置く。既定はオフ。表示と消去だけで、共有・コピーなど外部への出力は作らない。
 
+## デザイン
+
+- 画面の色・余白・角丸・文字は `docs/design-system/` のデザインシステムに従う。まず `docs/design-system/README.md` を読む。部品の寸法と色は `docs/design-system/components/`、アイコンは `docs/design-system/assets/`。
+- Compose では `ui/theme` の `AutoPrefixTheme.colors`・`AutoPrefixSpacing`・`AutoPrefixRadius`・`AutoPrefixSize`・`AutoPrefixType` を使い、`Color(0xFF…)`・`16.dp`・`15.sp` などの値を画面のコードに直接書かない。
+- 必要な値がトークンにないときは、値を作らず、追加すべきトークンを提案する。トークンを変えるときは `docs/design-system/tokens.json` と `ui/theme` を同じ PR で直す。
+- issue に貼られた画面の画像は見た目の参考にする。値は画像から読み取らず、トークンに当てはめる。
+
 ## 構成
 
 単一モジュールのまま、`app/src/main/java/link/greendrop/autoprefix/` 以下をパッケージで分ける。

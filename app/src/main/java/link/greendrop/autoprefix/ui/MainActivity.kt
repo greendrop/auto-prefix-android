@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.log.FileEventLog
 import androidx.activity.compose.BackHandler
@@ -56,6 +57,11 @@ private sealed interface Route : Serializable {
 
     data object Language : Route
 
+    data object Licenses : Route
+
+    /** @param id 本文を見るライブラリの [LibraryLicense.id]。 */
+    data class LicenseDetail(val id: String) : Route
+
     /**
      * @param id 編集する項目。追加なら null。
      * @param seedId 追加のとき、候補（184・186）から選んだ場合の、その候補の id。自分で入力するなら null。
@@ -94,6 +100,16 @@ class MainActivity : AppCompatActivity() {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
                 SettingsViewModel(settings = SharedPreferencesSettingsRepository(app), version = versionText())
+            }
+        }
+    }
+
+    private val licensesViewModel: LicensesViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                // ビルド時に自動生成される一覧（res/raw/aboutlibraries.json）。
+                LicensesViewModel { app.resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() } }
             }
         }
     }
@@ -144,6 +160,7 @@ class MainActivity : AppCompatActivity() {
                                 onOpenLink = ::openLink,
                                 onOpenDiagnostics = { route = Route.Diagnostics },
                                 onOpenLanguage = { route = Route.Language },
+                                onOpenLicenses = { route = Route.Licenses },
                                 modifier = screenModifier,
                             )
                         }
@@ -156,6 +173,31 @@ class MainActivity : AppCompatActivity() {
                                 onBack = { route = Route.Settings },
                                 modifier = screenModifier,
                             )
+                        }
+                        Route.Licenses -> {
+                            BackHandler { route = Route.Settings }
+                            LicensesScreen(
+                                viewModel = licensesViewModel,
+                                onBack = { route = Route.Settings },
+                                onSelect = { route = Route.LicenseDetail(it.id) },
+                                onOpenSource = { openLink(ExternalLinks.SOURCE_CODE) },
+                                modifier = screenModifier,
+                            )
+                        }
+                        is Route.LicenseDetail -> {
+                            BackHandler { route = Route.Licenses }
+                            val libraries by licensesViewModel.uiState.collectAsStateWithLifecycle()
+                            val library = libraries.libraries?.firstOrNull { it.id == current.id }
+                            if (library == null) {
+                                // 読み込み前に回転などで戻ってきたときは、一覧へ返す。
+                                LaunchedEffect(Unit) { route = Route.Licenses }
+                            } else {
+                                LicenseDetailScreen(
+                                    library = library,
+                                    onBack = { route = Route.Licenses },
+                                    modifier = screenModifier,
+                                )
+                            }
                         }
                         Route.Diagnostics -> {
                             BackHandler { route = Route.Settings }

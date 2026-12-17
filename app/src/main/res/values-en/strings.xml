@@ -7,6 +7,8 @@
     <string name="main_banner_off">When off, calls are placed as they are, without a prefix</string>
     <string name="main_list_title">Prefixes shown in the dialog</string>
     <string name="main_list_hint">Press and hold to reorder</string>
+    <string name="main_empty_title">No prefixes yet</string>
+    <string name="main_empty_description">Tap “Add” to register one. Until then, calls are placed as they are, without a prefix</string>
     <string name="main_add">Add</string>
     <string name="main_settings">Settings</string>
     <string name="main_notice_title">Prefixes can\'t be added yet</string>

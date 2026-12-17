@@ -42,6 +42,7 @@ import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.ui.component.AddFab
 import link.greendrop.autoprefix.ui.component.AutoPrefixIconButton
+import link.greendrop.autoprefix.ui.component.EmptyStateCard
 import link.greendrop.autoprefix.ui.component.ListGroup
 import link.greendrop.autoprefix.ui.component.NoticeCard
 import link.greendrop.autoprefix.ui.component.PrefixListRow
@@ -139,7 +140,15 @@ internal fun MainContent(
                     title = stringResource(R.string.main_list_title),
                     hint = stringResource(R.string.main_list_hint),
                 )
-                PrefixList(state.prefixes, onPrefixEnabledChange, onMove, onEdit)
+                if (state.prefixes.isEmpty()) {
+                    EmptyStateCard(
+                        title = stringResource(R.string.main_empty_title),
+                        iconRes = R.drawable.ic_phone_line,
+                        description = stringResource(R.string.main_empty_description),
+                    )
+                } else {
+                    PrefixList(state.prefixes, onPrefixEnabledChange, onMove, onEdit)
+                }
             }
         }
         AddFab(
@@ -268,5 +277,14 @@ private fun MainContentOffPreview() {
 private fun MainContentNoRolePreview() {
     AutoPrefixTheme {
         MainContent(UiState(RoleState.NOT_HELD, true, previewPrefixes), {}, { _, _ -> }, { _, _ -> }, {}, {}, {})
+    }
+}
+
+@Preview(name = "0件・ライト", widthDp = 390, heightDp = 760)
+@Preview(name = "0件・ダーク", widthDp = 390, heightDp = 760, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MainContentEmptyPreview() {
+    AutoPrefixTheme {
+        MainContent(UiState(RoleState.HELD, true, emptyList()), {}, { _, _ -> }, { _, _ -> }, {}, {}, {})
     }
 }

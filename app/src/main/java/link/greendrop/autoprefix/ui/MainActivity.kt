@@ -12,7 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.log.FileEventLog
 import androidx.activity.compose.BackHandler
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -35,6 +35,7 @@ import link.greendrop.autoprefix.core.PrefixEntry
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import link.greendrop.autoprefix.settings.AppLanguage
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import link.greendrop.autoprefix.telecom.roleState
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
@@ -52,6 +53,8 @@ private sealed interface Route : Serializable {
     data object Settings : Route
 
     data object Diagnostics : Route
+
+    data object Language : Route
 
     /**
      * @param id 編集する項目。追加なら null。
@@ -72,7 +75,7 @@ private sealed interface Route : Serializable {
 }
 
 /** メイン画面。依存を組み立てて [MainViewModel] に渡す。 */
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels {
         viewModelFactory {
@@ -140,6 +143,17 @@ class MainActivity : ComponentActivity() {
                                 onBack = { route = Route.Main },
                                 onOpenLink = ::openLink,
                                 onOpenDiagnostics = { route = Route.Diagnostics },
+                                onOpenLanguage = { route = Route.Language },
+                                modifier = screenModifier,
+                            )
+                        }
+                        Route.Language -> {
+                            BackHandler { route = Route.Settings }
+                            LanguageScreen(
+                                selected = AppLanguage.current(),
+                                // 切り替えるとアクティビティが作り直される。いまの画面（言語）は route が覚えている。
+                                onSelect = AppLanguage::apply,
+                                onBack = { route = Route.Settings },
                                 modifier = screenModifier,
                             )
                         }

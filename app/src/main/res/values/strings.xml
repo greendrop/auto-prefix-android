@@ -62,7 +62,6 @@
     <string name="settings_back">戻る</string>
     <string name="settings_section_display">表示</string>
     <string name="settings_language">言語</string>
-    <string name="settings_language_value">システムのデフォルト</string>
     <string name="settings_theme">テーマ</string>
     <string name="settings_theme_system">システム</string>
     <string name="settings_theme_light">ライト</string>
@@ -79,6 +78,13 @@
     <string name="settings_diagnostics">判定の記録</string>
     <string name="settings_diagnostics_description">発信の判定を端末内に記録します。問題の調査に使います</string>
     <string name="settings_link_failed">リンクを開けるアプリがありません</string>
+
+    <string name="language_title">言語</string>
+    <string name="language_back">戻る</string>
+    <string name="language_system">システムのデフォルト</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_en">English</string>
+    <string name="language_note">ここで選んだ言語は、発信時のダイアログを含む、アプリのすべての画面に反映されます</string>
 
     <string name="diag_title">診断</string>
     <string name="diag_toggle_title">判定を記録する</string>

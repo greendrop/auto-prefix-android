@@ -22,6 +22,7 @@ import link.greendrop.autoprefix.ui.component.SectionHeader
 import link.greendrop.autoprefix.ui.component.SegmentedRow
 import link.greendrop.autoprefix.ui.component.SettingsRow
 import link.greendrop.autoprefix.ui.component.SettingsTrailing
+import link.greendrop.autoprefix.settings.AppLanguage
 import link.greendrop.autoprefix.ui.theme.AutoPrefixSpacing
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
 
@@ -33,8 +34,7 @@ fun SettingsScreen(
     onOpenLink: (String) -> Unit,
     onOpenDiagnostics: () -> Unit,
     modifier: Modifier = Modifier,
-    /** 言語の画面（公開前 UI 8）。null の間は、行を押しても進まない。 */
-    onOpenLanguage: (() -> Unit)? = null,
+    onOpenLanguage: () -> Unit = {},
     /** オープンソースライセンスの画面（公開前 UI 9）。null の間は、行を押しても進まない。 */
     onOpenLicenses: (() -> Unit)? = null,
 ) {
@@ -47,6 +47,7 @@ fun SettingsScreen(
         onOpenDiagnostics = onOpenDiagnostics,
         onOpenLanguage = onOpenLanguage,
         onOpenLicenses = onOpenLicenses,
+        language = AppLanguage.current(),
         modifier = modifier,
     )
 }
@@ -61,8 +62,9 @@ internal fun SettingsContent(
     onOpenLink: (String) -> Unit,
     onOpenDiagnostics: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenLanguage: (() -> Unit)? = null,
+    onOpenLanguage: () -> Unit = {},
     onOpenLicenses: (() -> Unit)? = null,
+    language: AppLanguage = AppLanguage.SYSTEM,
     review: String? = ExternalLinks.REVIEW,
     terms: String? = ExternalLinks.TERMS,
     privacy: String? = ExternalLinks.PRIVACY,
@@ -85,9 +87,9 @@ internal fun SettingsContent(
         ListGroup {
             SettingsRow(
                 title = stringResource(R.string.settings_language),
-                subtitle = stringResource(R.string.settings_language_value),
+                subtitle = stringResource(language.labelRes()),
                 leadingIconRes = R.drawable.ic_language,
-                trailing = onOpenLanguage?.let { SettingsTrailing.Chevron },
+                trailing = SettingsTrailing.Chevron,
                 onClick = onOpenLanguage,
             )
             SegmentedRow(

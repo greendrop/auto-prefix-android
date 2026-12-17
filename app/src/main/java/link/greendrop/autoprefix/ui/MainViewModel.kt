@@ -45,9 +45,15 @@ class MainViewModel(
         _uiState.update { it.copy(prefixes = settings.prefixes) }
     }
 
-    private fun read() = UiState(
-        roleState = roleState(),
-        showDialog = settings.showDialog,
-        prefixes = settings.prefixes,
-    )
+    private fun read(): UiState {
+        val role = roleState()
+        // ロールを取得できた（すでに設定済みの端末を含む）なら、案内は済んだものとして保存する。
+        if (role == RoleState.HELD && !settings.onboardingDone) settings.onboardingDone = true
+        return UiState(
+            roleState = role,
+            showDialog = settings.showDialog,
+            prefixes = settings.prefixes,
+            onboardingDone = settings.onboardingDone,
+        )
+    }
 }

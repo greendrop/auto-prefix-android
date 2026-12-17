@@ -14,6 +14,7 @@ class MainViewModelTest {
     private class FakeSettings : SettingsRepository {
         override var prefixes: List<PrefixEntry> = PrefixEntry.presets() + PrefixEntry("u", "仕事", "0000", false)
         override var showDialog: Boolean = false
+        override var onboardingDone: Boolean = false
     }
 
     private val settings = FakeSettings()
@@ -30,6 +31,34 @@ class MainViewModelTest {
         val state = viewModel().state
         assertTrue(state.showDialog)
         assertEquals(settings.prefixes, state.prefixes)
+    }
+
+    @Test
+    fun onboarding_is_shown_first_time_when_role_is_not_held() {
+        role = RoleState.NOT_HELD
+        val vm = viewModel()
+        assertTrue(vm.state.showOnboarding)
+        assertFalse(settings.onboardingDone)
+    }
+
+    @Test
+    fun onboarding_is_saved_as_done_once_role_is_held() {
+        role = RoleState.NOT_HELD
+        val vm = viewModel()
+        role = RoleState.HELD
+        vm.refresh()
+        assertFalse(vm.state.showOnboarding)
+        assertTrue(settings.onboardingDone)
+        // 後でロールが外れても、案内は出さない（メイン画面の注意カードで知らせる）。
+        role = RoleState.NOT_HELD
+        vm.refresh()
+        assertFalse(vm.state.showOnboarding)
+    }
+
+    @Test
+    fun onboarding_is_skipped_when_role_is_unavailable() {
+        role = RoleState.UNAVAILABLE
+        assertFalse(viewModel().state.showOnboarding)
     }
 
     @Test

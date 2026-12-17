@@ -50,6 +50,9 @@ sealed interface SettingsTrailing {
     /** ブラウザなど、アプリの外で開く。 */
     data object External : SettingsTrailing
 
+    /** 選んでいる行の印。 */
+    data object Check : SettingsTrailing
+
     /** 値を見せるだけ（タップできない行）。 */
     data class Value(val text: String) : SettingsTrailing
 }
@@ -98,6 +101,12 @@ fun SettingsRow(
             when (trailing) {
                 SettingsTrailing.Chevron -> TrailingIcon(R.drawable.ic_chevron_right)
                 SettingsTrailing.External -> TrailingIcon(R.drawable.ic_open_external)
+                SettingsTrailing.Check -> Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(20.dp),
+                )
                 is SettingsTrailing.Value -> Text(text = trailing.text, style = AutoPrefixType.bodySmall, color = colors.inkMuted)
                 null -> Unit
             }

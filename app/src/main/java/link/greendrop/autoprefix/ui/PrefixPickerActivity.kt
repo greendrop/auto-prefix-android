@@ -3,7 +3,7 @@ package link.greendrop.autoprefix.ui
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
@@ -50,7 +50,7 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
  * 権限は使わない。別タスク（`taskAffinity=""`）で、ダイアログのテーマで出す。
  * 応答は [PendingSelection] が 1 回だけ行い、終わったらこの画面を閉じる。
  */
-class PrefixPickerActivity : ComponentActivity() {
+class PrefixPickerActivity : AppCompatActivity() {
 
     private var pending: PendingSelection? = null
 

@@ -2,40 +2,19 @@
     <string name="app_name">自動プレフィックス</string>
     <string name="emergency_warning">緊急通報番号（110・118・119）には、確認の目的で発信しないでください。</string>
 
-    <string name="status_title">状態</string>
-    <string name="status_active">プレフィックスを付与します</string>
-    <string name="status_inactive">プレフィックスを付与しません</string>
-    <string name="blocker_role_unavailable">この端末では通話リダイレクトを利用できません。</string>
-    <string name="blocker_role_not_held">通話リダイレクトのロールが未取得です。下のボタンから取得してください。</string>
-    <string name="blocker_no_prefix">プレフィックスが未設定です。入力して「保存」を押してください。</string>
-    <string name="blocker_invalid_prefix">保存されているプレフィックスは使えません。入力し直して保存してください。</string>
-    <string name="blocker_disabled">無効になっています。「プレフィックスを付与する」をオンにしてください。</string>
-    <string name="blocker_outside_japan">日本国外のネットワークに接続しています。</string>
-    <string name="role_request">ロールを取得する</string>
-    <string name="role_request_hint">ボタンを押しても画面が出ない場合は、端末の設定の「デフォルトのアプリ」で、通話リダイレクトにこのアプリを選んでください。</string>
+    <string name="main_banner_title">発信時に選択ダイアログを表示</string>
+    <string name="main_banner_on">標準の電話アプリで発信すると、ここで選んだ候補が表示されます</string>
+    <string name="main_banner_off">オフのときは、プレフィックスを付けずにそのまま発信します</string>
+    <string name="main_list_title">ダイアログに出すプレフィックス</string>
+    <string name="main_list_hint">長押しで並べ替え</string>
+    <string name="main_add">追加</string>
+    <string name="main_settings">設定</string>
+    <string name="main_notice_title">まだプレフィックスを付けられません</string>
+    <string name="main_notice_description">発信の転送アプリに設定されるまで、発信はプレフィックスなしで行われます</string>
+    <string name="main_notice_item">発信の転送アプリ</string>
+    <string name="main_notice_status">未設定</string>
+    <string name="main_notice_action">設定する</string>
 
-    <string name="enabled_label">プレフィックスを付与する</string>
-
-    <string name="prefix_title">プレフィックス</string>
-    <string name="prefix_label">数字のみ（3桁以上）</string>
-    <string name="prefix_empty">未設定です</string>
-    <string name="prefix_saved">保存済みです</string>
-    <string name="prefix_unsaved">未保存です。「保存」を押すと反映します</string>
-    <string name="prefix_error_not_digits">半角の数字だけを入力してください</string>
-    <string name="prefix_error_too_short">3桁以上で入力してください</string>
-    <string name="prefix_error_emergency">緊急通報番号で始まる値は使えません</string>
-    <string name="prefix_error_mobile">070・080・090 で始まる値は使えません</string>
-    <string name="save">保存</string>
-
-    <string name="number_label">電話番号</string>
-    <string name="add">追加</string>
-    <string name="delete">削除</string>
-
-    <string name="check_title">番号の確認</string>
-    <string name="check_description">番号を入れると、発信した場合の扱いを表示します。発信はしません。</string>
-    <string name="check_prefixed">付与して発信します: %1$s</string>
-    <string name="check_needs_role">ロールを取得するまで、実際の発信には付与されません。</string>
-    <string name="check_unchanged">番号を変えません: %1$s</string>
     <string name="reason_no_prefix">プレフィックスが未設定です</string>
     <string name="reason_invalid_prefix">プレフィックスが使えない値です</string>
     <string name="reason_invalid">番号として解釈できません</string>

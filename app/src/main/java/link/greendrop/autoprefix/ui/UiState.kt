@@ -1,39 +1,16 @@
 package link.greendrop.autoprefix.ui
 
-import link.greendrop.autoprefix.core.PrefixRule.Decision
-import link.greendrop.autoprefix.core.PrefixValidator
-import link.greendrop.autoprefix.log.EventLog
+import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.telecom.RoleState
 
-/** プレフィックスが付与されない理由。画面には、この順で表示する。 */
-enum class Blocker {
-    ROLE_UNAVAILABLE,
-    ROLE_NOT_HELD,
-    NO_PREFIX,
-
-    /** 保存済みの値が [PrefixValidator] を通らない（以前の画面で保存した場合）。 */
-    INVALID_PREFIX,
-    DISABLED,
-    OUTSIDE_JAPAN,
-}
-
-/**
- * 画面の状態。
- *
- * 入力中の番号が含まれるため、data class の `toString()` をログに出さないこと。
- */
+/** メイン画面の状態。 */
 data class UiState(
     val roleState: RoleState,
-    val enabled: Boolean,
-    /** 保存済みのプレフィックス。 */
-    val savedPrefix: String,
-    /** 入力欄の値。「保存」を押すまで反映しない。 */
-    val prefixInput: String,
-    val prefixError: PrefixValidator.Error? = null,
-    val checkInput: String = "",
-    /** [checkInput] に発信した場合の判定。未入力なら null。 */
-    val checkResult: Decision? = null,
-    /** 新しい順。番号は下 4 桁以外を伏せてある。 */
-    val logEntries: List<EventLog.Entry>,
-    val blockers: List<Blocker> = emptyList(),
-)
+    /** 「発信時に選択ダイアログを表示」。オフのときは、プレフィックスを付けずに発信する。 */
+    val showDialog: Boolean,
+    /** 並び順どおりのプレフィックスの一覧。 */
+    val prefixes: List<PrefixEntry>,
+) {
+    /** 発信の転送アプリ（ロール）が未設定で、プレフィックスを付けられない。 */
+    val needsRole: Boolean get() = roleState == RoleState.NOT_HELD
+}

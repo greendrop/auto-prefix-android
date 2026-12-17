@@ -25,11 +25,11 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
  * アプリの画面からは使わない。
  */
 
-@Preview(name = "ライト", widthDp = 390, heightDp = 1900, showBackground = true, backgroundColor = 0xFFF4F7F7)
+@Preview(name = "ライト", widthDp = 390, heightDp = 2600, showBackground = true, backgroundColor = 0xFFF4F7F7)
 @Preview(
     name = "ダーク",
     widthDp = 390,
-    heightDp = 1900,
+    heightDp = 2600,
     showBackground = true,
     backgroundColor = 0xFF101515,
     uiMode = Configuration.UI_MODE_NIGHT_YES,
@@ -133,6 +133,30 @@ private fun ComponentCatalogPreview() {
                     AutoPrefixIconButton(iconRes = R.drawable.ic_settings, contentDescription = "アプリの設定", onClick = {})
                     AutoPrefixIconButton(iconRes = R.drawable.ic_arrow_back, contentDescription = "戻る", onClick = {})
                     AutoPrefixIconButton(iconRes = R.drawable.ic_close, contentDescription = "閉じる", onClick = {})
+                }
+            }
+        }
+        CatalogItem("Form（入力欄・行・番号の例）") {
+            Column(verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space12)) {
+                AutoPrefixTextField(label = "表示名", value = "非通知", onValueChange = {})
+                AutoPrefixTextField(
+                    label = "プレフィックス番号",
+                    value = "18",
+                    onValueChange = {},
+                    large = true,
+                    error = "3桁以上で入力してください",
+                )
+                CallExampleCard(title = "発信される番号の例", prefix = "184", number = "090-1234-5678")
+                NavigationRow(title = "番号を自分で入力", iconRes = R.drawable.ic_edit, onClick = {})
+                ListGroup {
+                    SuggestionRow(name = "非通知", description = "相手に番号を表示しない", code = "184", onClick = {})
+                    SuggestionRow(
+                        name = "番号通知",
+                        description = "相手に番号を表示する",
+                        code = "186",
+                        onClick = {},
+                        showDivider = false,
+                    )
                 }
             }
         }

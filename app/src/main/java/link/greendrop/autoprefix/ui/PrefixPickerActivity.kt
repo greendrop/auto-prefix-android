@@ -9,21 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,26 +17,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.core.PrefixOption
 import link.greendrop.autoprefix.telecom.PendingSelection
 import link.greendrop.autoprefix.telecom.PendingSelections
 import link.greendrop.autoprefix.telecom.Selection
+import link.greendrop.autoprefix.ui.component.CountdownBar
+import link.greendrop.autoprefix.ui.component.DialogDivider
+import link.greendrop.autoprefix.ui.component.DialogNote
+import link.greendrop.autoprefix.ui.component.DialogOption
+import link.greendrop.autoprefix.ui.component.SecondaryButton
+import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
+import link.greendrop.autoprefix.ui.theme.AutoPrefixSpacing
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
+import link.greendrop.autoprefix.ui.theme.AutoPrefixType
 
 /**
  * 発信のたびに、電話アプリの上に出すプレフィックスの選択画面。
@@ -116,37 +106,6 @@ class PrefixPickerActivity : ComponentActivity() {
     }
 }
 
-/** デザインの配色（ライト／ダーク）。端末の壁紙色には合わせない。 */
-private class PickerColors(
-    val card: Color,
-    val text: Color,
-    val subText: Color,
-    val accent: Color,
-    val track: Color,
-    val iconBackground: Color,
-    val divider: Color,
-)
-
-private val LightPicker = PickerColors(
-    card = Color(0xFFFFFFFF),
-    text = Color(0xFF1A1F1E),
-    subText = Color(0xFF5B6663),
-    accent = Color(0xFF0F766E),
-    track = Color(0xFFDDE7E5),
-    iconBackground = Color(0xFFDCEDE8),
-    divider = Color(0xFFE3EAE8),
-)
-
-private val DarkPicker = PickerColors(
-    card = Color(0xFF212725),
-    text = Color(0xFFE6EBE9),
-    subText = Color(0xFF9AA5A2),
-    accent = Color(0xFF7DD6C4),
-    track = Color(0xFF2C3533),
-    iconBackground = Color(0xFF1F3330),
-    divider = Color(0xFF2B3230),
-)
-
 @Composable
 private fun PickerContent(
     pending: PendingSelection,
@@ -154,118 +113,94 @@ private fun PickerContent(
     onNoPrefix: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val colors = if (isSystemInDarkTheme()) DarkPicker else LightPicker
+    val colors = AutoPrefixTheme.colors
+    // 伏せ字（*）を TalkBack に 1 つずつ読ませない。読み上げは下 4 桁だけにする。
+    val last4 = pending.maskedNumber.takeLast(4)
+    val destinationSpoken = stringResource(R.string.picker_destination_spoken, last4)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(colors.card),
+            .clip(AutoPrefixRadius.xl)
+            .background(colors.surfaceDialog)
+            .padding(bottom = AutoPrefixSpacing.space16),
+        verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space14),
     ) {
-        RemainingBar(pending, colors)
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp)) {
+        RemainingBar(pending)
+        Column(
+            modifier = Modifier.padding(
+                start = AutoPrefixSpacing.space24,
+                end = AutoPrefixSpacing.space24,
+                top = AutoPrefixSpacing.space6,
+            ),
+            verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space6),
+        ) {
             Text(
                 stringResource(R.string.picker_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = colors.text,
+                style = AutoPrefixType.titleScreen,
+                color = colors.ink,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 stringResource(R.string.picker_destination, pending.maskedNumber),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.subText,
-                modifier = Modifier.padding(top = 8.dp),
+                style = AutoPrefixType.bodySmall,
+                color = colors.inkMuted,
+                modifier = Modifier.semantics {
+                    contentDescription = destinationSpoken
+                },
             )
         }
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            DialogDivider()
             pending.options.forEach { option ->
-                PickerRow(option.name, exampleNumber(option), colors) { onChoose(option) }
-            }
-            PickerRow(
-                stringResource(R.string.picker_none),
-                stringResource(R.string.picker_none_example, pending.maskedNumber),
-                colors,
-                onNoPrefix,
-            )
-        }
-        Row(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_clock),
-                contentDescription = null,
-                tint = colors.accent,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                stringResource(R.string.picker_note),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = colors.accent,
-                modifier = Modifier.padding(start = 12.dp),
-            )
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-            OutlinedButton(
-                onClick = onCancel,
-                border = BorderStroke(1.dp, colors.subText.copy(alpha = 0.5f)),
-            ) {
-                Icon(painterResource(R.drawable.ic_phone), contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
-                Text(
-                    stringResource(R.string.picker_cancel),
-                    color = colors.text,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 8.dp),
+                DialogOption(
+                    name = option.name,
+                    preview = exampleNumber(option),
+                    label = stringResource(R.string.picker_option_label, option.name),
+                    previewDescription = stringResource(R.string.picker_option_spoken, option.prefix, last4),
+                    onClick = { onChoose(option) },
                 )
             }
+            val noPrefix = stringResource(R.string.picker_none)
+            DialogOption(
+                name = noPrefix,
+                preview = stringResource(R.string.picker_none_example, pending.maskedNumber),
+                label = stringResource(R.string.picker_option_label, noPrefix),
+                previewDescription = stringResource(R.string.picker_none_spoken, last4),
+                onClick = onNoPrefix,
+            )
+        }
+        DialogNote(stringResource(R.string.picker_note))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = AutoPrefixSpacing.space16),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            SecondaryButton(
+                text = stringResource(R.string.picker_cancel),
+                onClick = onCancel,
+                iconRes = R.drawable.ic_phone_off,
+            )
         }
         Text(
             stringResource(R.string.picker_footer),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.subText,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            style = AutoPrefixType.caption,
+            color = colors.inkMuted,
+            modifier = Modifier.padding(horizontal = AutoPrefixSpacing.space24),
         )
-    }
-}
-
-/** 名前と付与後の番号の例、右に発信のアイコン。行のどこを押しても選べる。 */
-@Composable
-private fun PickerRow(title: String, example: String, colors: PickerColors, onClick: () -> Unit) {
-    HorizontalDivider(color = colors.divider)
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, color = colors.text)
-            Text(example, style = MaterialTheme.typography.bodyMedium, color = colors.subText)
-        }
-        Box(
-            modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.iconBackground),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_phone), contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
-        }
     }
 }
 
 /** 残り時間のバー。期限までの時間で、右から左へ減らす。 */
 @Composable
-private fun RemainingBar(pending: PendingSelection, colors: PickerColors) {
+private fun RemainingBar(pending: PendingSelection) {
     val total = pending.holdMs.coerceAtLeast(1)
     val remainingAtStart = (pending.deadlineAtMs - SystemClock.elapsedRealtime()).coerceIn(0, total)
     val progress = remember { Animatable(remainingAtStart.toFloat() / total) }
     LaunchedEffect(Unit) {
         progress.animateTo(0f, tween(remainingAtStart.toInt(), easing = LinearEasing))
     }
-    LinearProgressIndicator(
-        progress = { progress.value },
-        modifier = Modifier.fillMaxWidth().height(8.dp),
-        color = colors.accent,
-        trackColor = colors.track,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
-    )
+    CountdownBar(remaining = progress.value, description = stringResource(R.string.picker_remaining))
 }
 
 private const val REFRONT_DELAY_MS = 300L

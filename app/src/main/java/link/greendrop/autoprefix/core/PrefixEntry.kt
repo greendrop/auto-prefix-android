@@ -43,3 +43,11 @@ fun List<PrefixEntry>.moved(id: String, delta: Int): List<PrefixEntry> {
     val to = (from + delta).coerceIn(0, lastIndex)
     return toMutableList().apply { add(to, removeAt(from)) }
 }
+
+/** [id] と同じ要素があれば置き換え、なければ末尾に足す。 */
+fun List<PrefixEntry>.upserted(entry: PrefixEntry): List<PrefixEntry> =
+    if (any { it.id == entry.id }) map { if (it.id == entry.id) entry else it } else this + entry
+
+/** [number] と同じ番号を、[exceptId] 以外の要素が持っているか。 */
+fun List<PrefixEntry>.hasNumber(number: String, exceptId: String? = null): Boolean =
+    any { it.number == number && it.id != exceptId }

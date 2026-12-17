@@ -61,6 +61,7 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     onAdd: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onEdit: (String) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -78,6 +79,7 @@ fun MainScreen(
         onRoleResult = viewModel::refresh,
         onAdd = onAdd,
         onOpenSettings = onOpenSettings,
+        onEdit = onEdit,
         modifier = modifier,
     )
 }
@@ -92,6 +94,7 @@ internal fun MainContent(
     onAdd: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (String) -> Unit = {},
 ) {
     val colors = AutoPrefixTheme.colors
     Box(modifier = modifier.fillMaxSize().background(colors.bgPage)) {
@@ -136,7 +139,7 @@ internal fun MainContent(
                     title = stringResource(R.string.main_list_title),
                     hint = stringResource(R.string.main_list_hint),
                 )
-                PrefixList(state.prefixes, onPrefixEnabledChange, onMove)
+                PrefixList(state.prefixes, onPrefixEnabledChange, onMove, onEdit)
             }
         }
         AddFab(
@@ -173,6 +176,7 @@ private fun PrefixList(
     prefixes: List<PrefixEntry>,
     onEnabledChange: (String, Boolean) -> Unit,
     onMove: (String, Int) -> Unit,
+    onEdit: (String) -> Unit,
 ) {
     ListGroup {
         prefixes.forEachIndexed { index, entry ->
@@ -181,6 +185,7 @@ private fun PrefixList(
                     entry = entry,
                     showDivider = index != prefixes.lastIndex,
                     onEnabledChange = { onEnabledChange(entry.id, it) },
+                    onClick = { onEdit(entry.id) },
                     onDropped = { rows -> onMove(entry.id, rows) },
                 )
             }
@@ -194,6 +199,7 @@ private fun DraggableRow(
     entry: PrefixEntry,
     showDivider: Boolean,
     onEnabledChange: (Boolean) -> Unit,
+    onClick: () -> Unit,
     onDropped: (rows: Int) -> Unit,
 ) {
     var offsetY by remember { mutableFloatStateOf(0f) }
@@ -204,8 +210,7 @@ private fun DraggableRow(
         name = entry.name,
         enabled = entry.enabled,
         onEnabledChange = onEnabledChange,
-        // 編集の画面は公開前 UI 5 で作る。
-        onClick = {},
+        onClick = onClick,
         showDivider = showDivider,
         modifier = Modifier
             .onSizeChanged { heightPx = it.height.toFloat().coerceAtLeast(1f) }

@@ -15,6 +15,17 @@
     <string name="main_notice_status">未設定</string>
     <string name="main_notice_action">設定する</string>
 
+    <string name="onboarding_title">いつもの電話アプリで、\nプレフィックスを選んで発信</string>
+    <string name="onboarding_lead">使い始めるには、このアプリを「発信の転送（通話リダイレクト）」に使うアプリとして設定してください。</string>
+    <string name="onboarding_step1_title">発信の転送アプリに設定</string>
+    <string name="onboarding_step1_description">発信時にこのアプリが番号を受け取れるようになります</string>
+    <string name="onboarding_step1_note1">次の画面で「自動プレフィックス」を選んでください</string>
+    <string name="onboarding_step1_note2">発信の転送アプリは同時に1つだけ設定できます。すでに別のアプリが設定されている場合は置き換わります</string>
+    <string name="onboarding_step2_title">プレフィックスを登録</string>
+    <string name="onboarding_step2_description">184・186はあらかじめ入っています</string>
+    <string name="onboarding_start">設定をはじめる</string>
+    <string name="onboarding_emergency">緊急通報（110・118・119など）にはプレフィックスを付けません</string>
+
     <string name="add_title">プレフィックスを追加</string>
     <string name="add_close">閉じる</string>
     <string name="add_custom">番号を自分で入力</string>

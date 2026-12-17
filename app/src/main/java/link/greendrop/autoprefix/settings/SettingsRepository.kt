@@ -14,4 +14,7 @@ interface SettingsRepository {
 
     /** 発信のたびに選択ダイアログを出すか。既定はオフ。 */
     var showDialog: Boolean
+
+    /** 初回案内を済ませたか。発信の転送アプリ（ロール）を取得できたら true にする。 */
+    var onboardingDone: Boolean
 }

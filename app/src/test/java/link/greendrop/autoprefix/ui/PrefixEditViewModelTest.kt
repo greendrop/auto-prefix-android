@@ -18,6 +18,7 @@ class PrefixEditViewModelTest {
             PrefixEntry(PrefixEntry.ID_184, "非通知", "184", false),
         )
         override var showDialog: Boolean = false
+        override var onboardingDone: Boolean = false
     }
 
     private val settings = FakeSettings()

@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.Serializable
 import link.greendrop.autoprefix.core.PrefixEntry
@@ -82,6 +84,15 @@ class MainActivity : ComponentActivity() {
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding)
                         .imePadding()
+                    val onboarding by viewModel.uiState.collectAsStateWithLifecycle()
+                    LifecycleResumeEffect(viewModel) {
+                        viewModel.refresh()
+                        onPauseOrDispose {}
+                    }
+                    if (onboarding.showOnboarding) {
+                        OnboardingScreen(onRoleResult = viewModel::refresh, modifier = screenModifier)
+                        return@Scaffold
+                    }
                     when (val current = route) {
                         Route.Main -> MainScreen(
                             viewModel = viewModel,

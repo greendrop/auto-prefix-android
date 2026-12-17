@@ -28,6 +28,10 @@ class SharedPreferencesSettingsRepository(
         }
         set(value) = prefs.edit { putBoolean(KEY_SHOW_DIALOG, value) }
 
+    override var onboardingDone: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+        set(value) = prefs.edit { putBoolean(KEY_ONBOARDING_DONE, value) }
+
     /**
      * 以前の設定（`enabled`・`prefix`）から一覧を作って保存し、古い値を消す。
      * 以前に付与が有効で、引き継げる値があったなら、選択ダイアログも有効にする（更新後も発信に反映されるように）。
@@ -53,6 +57,7 @@ class SharedPreferencesSettingsRepository(
         const val NAME = "settings"
         const val KEY_PREFIXES = "prefixes"
         const val KEY_SHOW_DIALOG = "showDialog"
+        const val KEY_ONBOARDING_DONE = "onboardingDone"
         const val LEGACY_ENABLED = "enabled"
         const val LEGACY_PREFIX = "prefix"
         const val LEGACY_EXCLUDED_NUMBERS = "excludedNumbers"

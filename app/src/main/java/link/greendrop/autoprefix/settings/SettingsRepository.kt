@@ -17,4 +17,10 @@ interface SettingsRepository {
 
     /** 初回案内を済ませたか。発信の転送アプリ（ロール）を取得できたら true にする。 */
     var onboardingDone: Boolean
+
+    /** 画面の配色。既定は端末に合わせる。 */
+    var themeMode: ThemeMode
+
+    /** 発信の判定を記録するか（診断）。既定はオフ。オフにしても、これまでの記録は残る。 */
+    var diagnosticsEnabled: Boolean
 }

@@ -1,0 +1,21 @@
+# Baseline Profile（手書き）。選択画面の初回表示と、発信サービスの起動を速くする。
+# Compose・AndroidX 自身のプロファイルはライブラリが持っている。ここはこのアプリのクラスだけ。
+# 計測して絞り込むときは、Macrobenchmark で生成したものに置き換える。
+
+# 発信のたびに動く経路（onPlaceCall → 判定 → 選択画面の起動）
+HSPLlink/greendrop/autoprefix/telecom/**;->**(**)**
+HSPLlink/greendrop/autoprefix/core/**;->**(**)**
+HSPLlink/greendrop/autoprefix/settings/**;->**(**)**
+HSPLlink/greendrop/autoprefix/log/**;->**(**)**
+
+# 選択画面（初回表示の速さが効く）
+HSPLlink/greendrop/autoprefix/ui/PrefixPickerActivity**;->**(**)**
+HSPLlink/greendrop/autoprefix/ui/ComposableSingletons$PrefixPickerActivityKt**;->**(**)**
+HSPLlink/greendrop/autoprefix/ui/component/**;->**(**)**
+HSPLlink/greendrop/autoprefix/ui/theme/**;->**(**)**
+
+Llink/greendrop/autoprefix/telecom/**;
+Llink/greendrop/autoprefix/core/**;
+Llink/greendrop/autoprefix/ui/PrefixPickerActivity**;
+Llink/greendrop/autoprefix/ui/component/**;
+Llink/greendrop/autoprefix/ui/theme/**;

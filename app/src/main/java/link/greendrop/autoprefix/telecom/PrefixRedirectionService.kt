@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
 import android.telephony.TelephonyManager
+import android.view.accessibility.AccessibilityManager
 import link.greendrop.autoprefix.core.CallHandle
 import link.greendrop.autoprefix.core.CallPlan
 import link.greendrop.autoprefix.core.PrefixOption
@@ -92,6 +93,11 @@ class PrefixRedirectionService : CallRedirectionService() {
                     placeCallUnmodified()
                     record(selectionLogMessage(variant, number, original, SelectionOutcome.Locked, elapsedMs()))
                 }
+                // 画面読み上げ（TalkBack）では 3.5 秒で読み終わらず、選べないまま時間切れになる。出さない。
+                plan is CallPlan.Ask && isScreenReaderOn() -> {
+                    placeCallUnmodified()
+                    record(selectionLogMessage(variant, number, original, SelectionOutcome.ScreenReader, elapsedMs()))
+                }
                 plan is CallPlan.Ask && !allowInteractive -> {
                     placeCallUnmodified()
                     record(selectionLogMessage(variant, number, original, SelectionOutcome.NotInteractive, elapsedMs()))
@@ -169,6 +175,10 @@ class PrefixRedirectionService : CallRedirectionService() {
     /** 画面の状態を確認できないときは、ロック中とみなす（ダイアログを出さない）。 */
     private fun isLocked(): Boolean =
         getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: true
+
+    /** 画面読み上げ（タッチ探索）が有効か。確認できないときは無効とみなす。 */
+    private fun isScreenReaderOn(): Boolean =
+        getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled ?: false
 
     private fun Uri.toCallHandle() = CallHandle(scheme, schemeSpecificPart.orEmpty())
 

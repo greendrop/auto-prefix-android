@@ -99,6 +99,7 @@ class SelectionLogMessageTest {
         assertEquals(head + "result=Unmodified reason=TIMEOUT elapsed=5ms", message(SelectionOutcome.TimedOut))
         assertEquals(head + "result=Unmodified reason=LOCKED elapsed=5ms", message(SelectionOutcome.Locked))
         assertEquals(head + "result=Unmodified reason=NOT_INTERACTIVE elapsed=5ms", message(SelectionOutcome.NotInteractive))
+        assertEquals(head + "result=Unmodified reason=SCREEN_READER elapsed=5ms", message(SelectionOutcome.ScreenReader))
         assertEquals(head + "result=Unmodified reason=REPLACED elapsed=5ms", message(SelectionOutcome.Replaced))
         assertEquals(head + "result=Unmodified reason=COLD_START elapsed=5ms", message(SelectionOutcome.ColdStart))
     }

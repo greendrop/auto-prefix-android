@@ -84,6 +84,9 @@ sealed interface SelectionOutcome {
     /** ロック中のため、ダイアログを出さなかった。 */
     data object Locked : SelectionOutcome
 
+    /** TalkBack などの画面読み上げが有効で、3.5 秒では読み上げが終わらないため、ダイアログを出さなかった。 */
+    data object ScreenReader : SelectionOutcome
+
     /** プロセスの起動に時間がかかり、選ぶ時間が残っていないため、ダイアログを出さなかった。 */
     data object ColdStart : SelectionOutcome
 
@@ -111,6 +114,7 @@ fun selectionLogMessage(
         SelectionOutcome.Replaced -> "Unmodified reason=REPLACED"
         SelectionOutcome.Locked -> "Unmodified reason=LOCKED"
         SelectionOutcome.NotInteractive -> "Unmodified reason=NOT_INTERACTIVE"
+        SelectionOutcome.ScreenReader -> "Unmodified reason=SCREEN_READER"
         SelectionOutcome.ColdStart -> "Unmodified reason=COLD_START"
         is SelectionOutcome.Failed -> "Unmodified reason=ERROR(${outcome.error.javaClass.simpleName})"
     }

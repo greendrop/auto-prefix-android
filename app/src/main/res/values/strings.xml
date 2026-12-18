@@ -27,6 +27,7 @@
     <string name="onboarding_step2_title">プレフィックスを登録</string>
     <string name="onboarding_step2_description">184・186はあらかじめ入っています</string>
     <string name="onboarding_start">設定をはじめる</string>
+    <string name="onboarding_timeout">発信時に選ばずに約3.5秒たつと、プレフィックスなしで発信します。TalkBackなどの画面読み上げがオンのときは、ダイアログを出さずにプレフィックスなしで発信します</string>
     <string name="onboarding_emergency">緊急通報（110・118・119など）にはプレフィックスを付けません</string>
 
     <string name="add_title">プレフィックスを追加</string>
@@ -100,6 +101,7 @@
     <string name="diag_result_cancel">キャンセル</string>
     <string name="diag_slow">遅い</string>
     <string name="diag_elapsed">%1$dms</string>
+    <string name="diag_elapsed_shown">表示 %1$dms・全体 %2$dms</string>
     <string name="diag_reason_redirect">プレフィックスを付与</string>
     <string name="diag_reason_unknown">不明</string>
     <string name="diag_reason_selected">選択：%1$s</string>
@@ -110,6 +112,7 @@
     <string name="diag_reason_replaced">次の発信に置き換え</string>
     <string name="diag_reason_locked">ロック中</string>
     <string name="diag_reason_not_interactive">音声操作</string>
+    <string name="diag_reason_screen_reader">画面読み上げ</string>
     <string name="diag_reason_cold_start">起動直後</string>
 
     <string name="reason_no_prefix">プレフィックス未設定</string>
@@ -127,17 +130,9 @@
     <string name="reason_handle_mismatch">番号の形式が食い違い</string>
 
     <string name="picker_title">プレフィックスを選択</string>
-    <string name="picker_destination">%1$s に発信。タップするとすぐに発信します</string>
     <string name="picker_none">プレフィックスなし</string>
-    <string name="picker_note">選ばない場合は、プレフィックスなしで発信します</string>
-    <string name="picker_none_example">%1$s のまま発信</string>
     <string name="picker_cancel">キャンセル</string>
-    <string name="picker_footer">候補はアプリの設定画面で変更できます</string>
     <string name="picker_option_label">%1$s で発信</string>
-    <string name="picker_destination_spoken">下4桁 %1$s に発信。タップするとすぐに発信します</string>
-    <string name="picker_option_spoken">%1$s、下4桁 %2$s</string>
-    <string name="picker_none_spoken">下4桁 %1$s のまま発信</string>
-    <string name="picker_remaining">残り時間</string>
 
     <string name="licenses_title">オープンソースライセンス</string>
     <string name="licenses_intro_title">このアプリはオープンソースです</string>

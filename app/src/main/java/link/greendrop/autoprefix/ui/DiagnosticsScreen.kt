@@ -152,7 +152,8 @@ private fun LogRow(entry: EventLog.Entry, parsed: ParsedCallLog, locale: Locale)
         result = stringResource(result),
         resultTone = tone,
         reason = reasonText(parsed),
-        elapsed = stringResource(R.string.diag_elapsed, parsed.elapsedMs),
+        elapsed = parsed.shownMs?.let { stringResource(R.string.diag_elapsed_shown, it, parsed.elapsedMs) }
+            ?: stringResource(R.string.diag_elapsed, parsed.elapsedMs),
         slowLabel = if (parsed.slow) stringResource(R.string.diag_slow) else null,
     )
 }
@@ -181,6 +182,7 @@ internal fun reasonRes(reason: String): Int? = when (reason) {
     "REPLACED" -> R.string.diag_reason_replaced
     "LOCKED" -> R.string.diag_reason_locked
     "NOT_INTERACTIVE" -> R.string.diag_reason_not_interactive
+    "SCREEN_READER" -> R.string.diag_reason_screen_reader
     "COLD_START" -> R.string.diag_reason_cold_start
     else -> Reason.entries.firstOrNull { it.name == reason }?.let(::decisionReasonRes)
 }

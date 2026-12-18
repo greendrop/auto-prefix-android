@@ -119,6 +119,12 @@ internal fun OnboardingContent(onStart: () -> Unit, modifier: Modifier = Modifie
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
+                text = stringResource(R.string.onboarding_timeout),
+                style = AutoPrefixType.caption,
+                color = colors.inkMuted,
+                textAlign = TextAlign.Center,
+            )
+            Text(
                 text = stringResource(R.string.onboarding_emergency),
                 style = AutoPrefixType.caption,
                 color = colors.inkMuted,

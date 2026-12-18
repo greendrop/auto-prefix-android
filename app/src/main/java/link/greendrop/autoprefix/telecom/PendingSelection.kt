@@ -44,6 +44,18 @@ class PendingSelection(
     var done: Boolean = false
         private set
 
+    /** 選択画面が最初に表示された時刻（`SystemClock.elapsedRealtime()` の値）。表示前なら null。起動で失う時間の計測に使う。 */
+    @Volatile
+    var shownAtMs: Long? = null
+        private set
+
+    /** 選択画面の最初の表示を記録する。2 回目以降は無視する。 */
+    fun markShown(nowMs: Long) {
+        synchronized(this) {
+            if (shownAtMs == null) shownAtMs = nowMs
+        }
+    }
+
     init {
         cancelTimer = timer.schedule(holdMs) { resolve(Selection.TimedOut) }
     }

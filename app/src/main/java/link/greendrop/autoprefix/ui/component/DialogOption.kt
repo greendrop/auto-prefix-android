@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,145 +19,154 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
+import link.greendrop.autoprefix.ui.theme.AutoPrefixSize
 import link.greendrop.autoprefix.ui.theme.AutoPrefixSpacing
 import link.greendrop.autoprefix.ui.theme.AutoPrefixTheme
 import link.greendrop.autoprefix.ui.theme.AutoPrefixType
 
-private val OptionMinHeight = 64.dp
-private val CallIconCircle = 40.dp
-private val NoteIconSize = 16.dp
+private val OptionMinHeight = 56.dp
+private val BadgeMinWidth = 56.dp
+private val ClockIconSize = 18.dp
+private val DashWidth = 1.dp
 
 /**
  * 発信時の選択ダイアログの候補（docs/design-system/components/DialogOption.md）。
  * タップするとすぐに、そのプレフィックスを付けて発信する。
+ * 一覧と同じ「番号のバッジ＋表示名」の 1 行にする。
  *
- * @param preview 発信する番号のプレビュー（プレフィックス＋番号）。
- * @param label 読み上げの文言（「〇〇で発信」）。あとに [previewDescription] を続けて読み上げる。
- * @param previewDescription プレビューの読み上げ。伏せ字（*）を含む [preview] をそのまま読ませないときに渡す。
+ * @param code バッジに出すプレフィックスの番号。
+ * @param label 読み上げの文言（「〇〇で発信」）。
  */
 @Composable
 fun DialogOption(
     name: String,
-    preview: String,
+    code: String,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selected: Boolean = false,
     showDivider: Boolean = true,
-    previewDescription: String = preview,
 ) {
     val colors = AutoPrefixTheme.colors
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = OptionMinHeight)
-                .background(if (selected) colors.primaryContainerSubtle else colors.surfaceDialog)
-                .clickable(role = Role.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = "$label $previewDescription" }
-                .padding(
-                    start = AutoPrefixSpacing.space24,
-                    end = AutoPrefixSpacing.space20,
-                    top = AutoPrefixSpacing.space12,
-                    bottom = AutoPrefixSpacing.space12,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space14),
+        OptionRow(
+            name = name,
+            label = label,
+            onClick = onClick,
+            background = colors.surfaceDialog,
+            fill = null,
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space2),
-            ) {
-                Text(text = name, style = AutoPrefixType.bodyLarge, color = colors.ink)
-                Text(
-                    text = preview,
-                    style = AutoPrefixType.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = colors.inkMuted,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(CallIconCircle)
-                    .background(colors.primaryContainer, AutoPrefixRadius.full),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_phone_line),
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            PrefixBadge(code)
         }
-        if (showDivider) {
-            DialogDivider()
-        }
-    }
-}
-
-/** 選択ダイアログの区切り線（`divider` の 1px）。見出しと候補、候補と注意書きの境目にも使う。 */
-@Composable
-fun DialogDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier = modifier, thickness = 1.dp, color = AutoPrefixTheme.colors.divider)
-}
-
-/** 選択ダイアログの注意書き（時計のアイコン付き。「選ばない場合は…」）。 */
-@Composable
-fun DialogNote(text: String, modifier: Modifier = Modifier) {
-    val colors = AutoPrefixTheme.colors
-    Row(
-        modifier = modifier.padding(horizontal = AutoPrefixSpacing.space24),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_clock),
-            contentDescription = null,
-            tint = colors.primaryStrong,
-            modifier = Modifier.size(NoteIconSize),
-        )
-        Text(
-            text = text,
-            style = AutoPrefixType.bodySmall.copy(fontWeight = FontWeight.W500),
-            color = colors.primaryStrong,
-        )
+        if (showDivider) DialogDivider()
     }
 }
 
 /**
- * 選択ダイアログの上端の、残り時間のバー。
- * @param remaining 残りの割合（1 = 始まり、0 = 時間切れ）。
- * @param description 読み上げの文言（「残り時間（約3.5秒）」）。
+ * 「プレフィックスなし」の候補。時間切れのときの既定の動作として見せる
+ * （点線のバッジ・時計アイコン・薄い背景）。背景は [fillProgress] の分だけ左から満ちる。
+ *
+ * @param fillProgress 満ちた割合（0 = 始まり、1 = 時間切れ）。毎フレーム変わるので、読み上げには出さない。
  */
 @Composable
-fun CountdownBar(remaining: Float, description: String, modifier: Modifier = Modifier) {
+fun DialogNoPrefixOption(
+    name: String,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    fillProgress: () -> Float = { 0f },
+) {
     val colors = AutoPrefixTheme.colors
-    val value = remaining.coerceIn(0f, 1f)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .background(colors.chipNeutral)
-            .semantics {
-                // 毎フレーム変わる進捗は公開しない。TalkBack のイベントで選択肢の読み上げを妨げないため。
-                contentDescription = description
-            },
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(value)
-                .fillMaxHeight()
-                .background(colors.primary),
-        )
+    val dashColor = colors.primaryStrong
+    Column(modifier = modifier.fillMaxWidth()) {
+        OptionRow(
+            name = name,
+            label = label,
+            onClick = onClick,
+            background = colors.primaryContainerSubtle,
+            fill = fillProgress,
+        ) {
+            Box(
+                modifier = Modifier
+                    .defaultMinSize(minWidth = BadgeMinWidth)
+                    .height(AutoPrefixSize.badge)
+                    .drawBehind {
+                        val stroke = Stroke(
+                            width = DashWidth.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+                        )
+                        val r = 6.dp.toPx()
+                        drawRoundRect(dashColor, cornerRadius = CornerRadius(r, r), style = stroke)
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_clock),
+                    contentDescription = null,
+                    tint = dashColor,
+                    modifier = Modifier.size(ClockIconSize),
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun OptionRow(
+    name: String,
+    label: String,
+    onClick: () -> Unit,
+    background: Color,
+    fill: (() -> Float)?,
+    leading: @Composable () -> Unit,
+) {
+    val colors = AutoPrefixTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = OptionMinHeight)
+            .background(if (fill == null) background else colors.surfaceDialog)
+            .then(
+                if (fill == null) {
+                    Modifier
+                } else {
+                    Modifier.drawBehind {
+                        drawRect(background, size = Size(size.width * fill().coerceIn(0f, 1f), size.height))
+                    }
+                },
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(
+                start = AutoPrefixSpacing.space24,
+                end = AutoPrefixSpacing.space20,
+                top = AutoPrefixSpacing.space8,
+                bottom = AutoPrefixSpacing.space8,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space14),
+    ) {
+        leading()
+        Text(text = name, style = AutoPrefixType.bodyLarge, color = colors.ink, modifier = Modifier.weight(1f))
+    }
+}
+
+/** 選択ダイアログの区切り線（`divider` の 1px）。見出しと候補の境目にも使う。 */
+@Composable
+fun DialogDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier = modifier, thickness = 1.dp, color = AutoPrefixTheme.colors.divider)
 }
 
 @ThemePreviews
@@ -169,20 +178,13 @@ private fun DialogOptionPreview() {
                 .clip(AutoPrefixRadius.xl)
                 .background(AutoPrefixTheme.colors.surfaceDialog),
         ) {
-            CountdownBar(remaining = 0.6f, description = "残り時間")
-            DialogOption(
-                name = "通話サービスA",
-                preview = "0000 090-0000-0000",
-                label = "通話サービスAで発信",
+            DialogOption(name = "通話サービスA", code = "0000", label = "通話サービスAで発信", onClick = {})
+            DialogOption(name = "番号を通知しない", code = "184", label = "番号を通知しないで発信", onClick = {})
+            DialogNoPrefixOption(
+                name = "プレフィックスなし",
+                label = "プレフィックスなしで発信",
                 onClick = {},
-                selected = true,
-            )
-            DialogOption(
-                name = "番号を通知しない",
-                preview = "184 090-0000-0000",
-                label = "番号を通知しないで発信",
-                onClick = {},
-                showDivider = false,
+                fillProgress = { 0.4f },
             )
         }
     }

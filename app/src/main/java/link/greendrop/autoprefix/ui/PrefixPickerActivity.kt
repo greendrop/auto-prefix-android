@@ -25,7 +25,6 @@ import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import link.greendrop.autoprefix.R
@@ -33,9 +32,8 @@ import link.greendrop.autoprefix.core.PrefixOption
 import link.greendrop.autoprefix.telecom.PendingSelection
 import link.greendrop.autoprefix.telecom.PendingSelections
 import link.greendrop.autoprefix.telecom.Selection
-import link.greendrop.autoprefix.ui.component.CountdownBar
 import link.greendrop.autoprefix.ui.component.DialogDivider
-import link.greendrop.autoprefix.ui.component.DialogNote
+import link.greendrop.autoprefix.ui.component.DialogNoPrefixOption
 import link.greendrop.autoprefix.ui.component.DialogOption
 import link.greendrop.autoprefix.ui.component.SecondaryButton
 import link.greendrop.autoprefix.ui.theme.AutoPrefixRadius
@@ -117,9 +115,6 @@ private fun PickerContent(
     onCancel: () -> Unit,
 ) {
     val colors = AutoPrefixTheme.colors
-    // 伏せ字（*）を TalkBack に 1 つずつ読ませない。読み上げは下 4 桁だけにする。
-    val last4 = pending.maskedNumber.takeLast(4)
-    val destinationSpoken = stringResource(R.string.picker_destination_spoken, last4)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -128,51 +123,37 @@ private fun PickerContent(
             .padding(bottom = AutoPrefixSpacing.space16),
         verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space14),
     ) {
-        RemainingBar(pending)
-        Column(
-            modifier = Modifier.padding(
-                start = AutoPrefixSpacing.space24,
-                end = AutoPrefixSpacing.space24,
-                top = AutoPrefixSpacing.space6,
-            ),
-            verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space6),
-        ) {
-            Text(
-                stringResource(R.string.picker_title),
-                style = AutoPrefixType.titleScreen,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.picker_destination, pending.maskedNumber),
-                style = AutoPrefixType.bodySmall,
-                color = colors.inkMuted,
-                modifier = Modifier.semantics {
-                    contentDescription = destinationSpoken
-                },
-            )
-        }
+        Text(
+            stringResource(R.string.picker_title),
+            style = AutoPrefixType.titleScreen,
+            color = colors.ink,
+            modifier = Modifier
+                .padding(
+                    start = AutoPrefixSpacing.space24,
+                    end = AutoPrefixSpacing.space24,
+                    top = AutoPrefixSpacing.space20,
+                )
+                .semantics { heading() },
+        )
+        // 候補は一覧の順 →「プレフィックスなし」はいつも最後 →「キャンセル」はいつも右下。
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             DialogDivider()
             pending.options.forEach { option ->
                 DialogOption(
                     name = option.name,
-                    preview = exampleNumber(option),
+                    code = option.prefix,
                     label = stringResource(R.string.picker_option_label, option.name),
-                    previewDescription = stringResource(R.string.picker_option_spoken, option.prefix, last4),
                     onClick = { onChoose(option) },
                 )
             }
             val noPrefix = stringResource(R.string.picker_none)
-            DialogOption(
+            DialogNoPrefixOption(
                 name = noPrefix,
-                preview = stringResource(R.string.picker_none_example, pending.maskedNumber),
                 label = stringResource(R.string.picker_option_label, noPrefix),
-                previewDescription = stringResource(R.string.picker_none_spoken, last4),
                 onClick = onNoPrefix,
+                fillProgress = rememberFillProgress(pending),
             )
         }
-        DialogNote(stringResource(R.string.picker_note))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -185,25 +166,19 @@ private fun PickerContent(
                 iconRes = R.drawable.ic_phone_off,
             )
         }
-        Text(
-            stringResource(R.string.picker_footer),
-            style = AutoPrefixType.caption,
-            color = colors.inkMuted,
-            modifier = Modifier.padding(horizontal = AutoPrefixSpacing.space24),
-        )
     }
 }
 
-/** 残り時間のバー。期限までの時間で、右から左へ減らす。 */
+/** 「プレフィックスなし」の背景が満ちる割合。期限までの時間で、左から右へ 0 → 1。 */
 @Composable
-private fun RemainingBar(pending: PendingSelection) {
+private fun rememberFillProgress(pending: PendingSelection): () -> Float {
     val total = pending.holdMs.coerceAtLeast(1)
     val remainingAtStart = (pending.deadlineAtMs - SystemClock.elapsedRealtime()).coerceIn(0, total)
-    val progress = remember { Animatable(remainingAtStart.toFloat() / total) }
+    val progress = remember { Animatable(1f - remainingAtStart.toFloat() / total) }
     LaunchedEffect(Unit) {
-        progress.animateTo(0f, tween(remainingAtStart.toInt(), easing = LinearEasing))
+        progress.animateTo(1f, tween(remainingAtStart.toInt(), easing = LinearEasing))
     }
-    CountdownBar(remaining = progress.value, description = stringResource(R.string.picker_remaining))
+    return { progress.value }
 }
 
 private const val REFRONT_DELAY_MS = 300L

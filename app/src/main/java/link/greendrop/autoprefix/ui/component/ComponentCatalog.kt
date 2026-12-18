@@ -96,21 +96,24 @@ private fun ComponentCatalogPreview() {
                     .clip(AutoPrefixRadius.xl)
                     .background(AutoPrefixTheme.colors.surfaceDialog),
             ) {
-                CountdownBar(remaining = 0.6f, description = "残り時間")
                 DialogOption(
                     name = "通話サービスA",
-                    preview = "0000 090-0000-0000",
+                    code = "0000",
                     label = "通話サービスAで発信",
                     onClick = {},
-                    selected = true,
                 )
                 DialogOption(
                     name = "番号を通知しない",
-                    preview = "184 090-0000-0000",
+                    code = "184",
                     label = "番号を通知しないで発信",
                     onClick = {},
                 )
-                DialogNote("選ばない場合は、プレフィックスなしで発信します")
+                DialogNoPrefixOption(
+                    name = "プレフィックスなし",
+                    label = "プレフィックスなしで発信",
+                    onClick = {},
+                    fillProgress = { 0.4f },
+                )
             }
         }
         CatalogItem("Button") {

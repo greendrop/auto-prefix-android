@@ -17,12 +17,7 @@ class SharedPreferencesSettingsRepository(
 
     constructor(context: Context) : this(
         context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE),
-        presets = {
-            PrefixEntry.presets(
-                name184 = context.getString(R.string.add_184_name),
-                name186 = context.getString(R.string.add_186_name),
-            )
-        },
+        presets = presetsIn(context.applicationContext),
     )
 
     override var prefixes: List<PrefixEntry>
@@ -72,6 +67,14 @@ class SharedPreferencesSettingsRepository(
     }
 
     private companion object {
+        /** 保持するのは Application の Context だけにする（Activity を残さない）。 */
+        fun presetsIn(app: Context): () -> List<PrefixEntry> = {
+            PrefixEntry.presets(
+                name184 = app.getString(R.string.add_184_name),
+                name186 = app.getString(R.string.add_186_name),
+            )
+        }
+
         const val NAME = "settings"
         const val KEY_PREFIXES = "prefixes"
         const val KEY_SHOW_DIALOG = "showDialog"

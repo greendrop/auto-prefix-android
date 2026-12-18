@@ -143,4 +143,13 @@ class PendingSelectionTest {
         val p = PendingSelection(listOf(option), "*", 3_500, 10_000, timer) {}
         assertEquals(2_500L, p.remainingMs(nowMs = 7_500))
     }
+
+    @Test
+    fun remembers_only_the_first_time_it_was_shown() {
+        val p = pending()
+        assertEquals(null, p.shownAtMs)
+        p.markShown(1_200)
+        p.markShown(2_000)
+        assertEquals(1_200L, p.shownAtMs)
+    }
 }

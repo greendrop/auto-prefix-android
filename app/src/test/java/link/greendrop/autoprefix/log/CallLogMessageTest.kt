@@ -136,4 +136,12 @@ class SelectionLogMessageTest {
         assertEquals("CANCELED", parsed.reason)
         assertEquals("*******5678", parsed.handle)
     }
+
+    @Test
+    fun records_the_time_until_the_dialog_was_first_shown() {
+        val message = selectionLogMessage("4arg", "+819012345678", "090-1234-5678", SelectionOutcome.NoPrefix, 3_500, shownMs = 420)
+        assertEquals(head + "result=Unmodified reason=NO_PREFIX_CHOSEN elapsed=3500ms shown=420ms", message)
+        assertEquals(420L, parseCallLog(message)!!.shownMs)
+        assertEquals(null, parseCallLog(message(SelectionOutcome.Canceled))!!.shownMs)
+    }
 }

@@ -101,6 +101,7 @@
     <string name="diag_result_cancel">キャンセル</string>
     <string name="diag_slow">遅い</string>
     <string name="diag_elapsed">%1$dms</string>
+    <string name="diag_elapsed_shown">表示 %1$dms・全体 %2$dms</string>
     <string name="diag_reason_redirect">プレフィックスを付与</string>
     <string name="diag_reason_unknown">不明</string>
     <string name="diag_reason_selected">選択：%1$s</string>

@@ -45,13 +45,15 @@ data class ParsedCallLog(
     val reason: String?,
     val elapsedMs: Long,
     val slow: Boolean,
+    /** `onPlaceCall()` から選択画面の最初の表示までの時間。表示していなければ null。 */
+    val shownMs: Long? = null,
     /** 発信を取りやめた（`Cancel`）。 */
     val canceled: Boolean = false,
 )
 
 private val CALL_LOG_PATTERN = Regex(
     """onPlaceCall\[(\S+)] handle=(\S+) original=(\S+) result=(Redirect|Unmodified|Cancel)""" +
-        """(?: reason=(\S+))? elapsed=(\d+)ms( $SLOW_MARK)?""",
+        """(?: reason=(\S+))? elapsed=(\d+)ms(?: shown=(\d+)ms)?( $SLOW_MARK)?""",
 )
 
 /** [callLogMessage] の形式でなければ null（その場合は元の文字列をそのまま表示する）。 */
@@ -65,7 +67,8 @@ fun parseCallLog(message: String): ParsedCallLog? {
         redirected = g[4] == "Redirect",
         reason = g[5].ifEmpty { null },
         elapsedMs = g[6].toLongOrNull() ?: return null,
-        slow = g[7].isNotEmpty(),
+        shownMs = g[7].toLongOrNull(),
+        slow = g[8].isNotEmpty(),
         canceled = g[4] == "Cancel",
     )
 }
@@ -105,6 +108,7 @@ fun selectionLogMessage(
     originalNumber: String?,
     outcome: SelectionOutcome,
     elapsedMs: Long,
+    shownMs: Long? = null,
 ): String {
     val result = when (outcome) {
         is SelectionOutcome.Chosen -> "Redirect reason=SELECTED(${outcome.prefix})"
@@ -125,5 +129,6 @@ fun selectionLogMessage(
         outcome == SelectionOutcome.Canceled || outcome == SelectionOutcome.TimedOut ||
         outcome == SelectionOutcome.Replaced
     val slow = if (!waited && elapsedMs > SLOW_THRESHOLD_MS) " $SLOW_MARK" else ""
-    return "onPlaceCall[$variant] handle=$handle original=$original result=$result elapsed=${elapsedMs}ms$slow"
+    val shown = shownMs?.let { " shown=${it}ms" } ?: ""
+    return "onPlaceCall[$variant] handle=$handle original=$original result=$result elapsed=${elapsedMs}ms$shown$slow"
 }

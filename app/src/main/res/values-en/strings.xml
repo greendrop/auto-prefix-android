@@ -101,6 +101,7 @@
     <string name="diag_result_cancel">Canceled</string>
     <string name="diag_slow">Slow</string>
     <string name="diag_elapsed">%1$dms</string>
+    <string name="diag_elapsed_shown">Shown %1$dms · total %2$dms</string>
     <string name="diag_reason_redirect">Prefix added</string>
     <string name="diag_reason_unknown">Unknown</string>
     <string name="diag_reason_selected">Selected: %1$s</string>

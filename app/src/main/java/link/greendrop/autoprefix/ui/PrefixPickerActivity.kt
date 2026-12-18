@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -118,6 +119,10 @@ private fun PickerContent(
     onCancel: () -> Unit,
 ) {
     val colors = AutoPrefixTheme.colors
+    // 最初のフレームが描かれた時刻を残す。起動で失った時間を診断で測る。
+    LaunchedEffect(pending) {
+        withFrameNanos { pending.markShown(SystemClock.elapsedRealtime()) }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()

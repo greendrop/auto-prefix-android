@@ -152,7 +152,8 @@ private fun LogRow(entry: EventLog.Entry, parsed: ParsedCallLog, locale: Locale)
         result = stringResource(result),
         resultTone = tone,
         reason = reasonText(parsed),
-        elapsed = stringResource(R.string.diag_elapsed, parsed.elapsedMs),
+        elapsed = parsed.shownMs?.let { stringResource(R.string.diag_elapsed_shown, it, parsed.elapsedMs) }
+            ?: stringResource(R.string.diag_elapsed, parsed.elapsedMs),
         slowLabel = if (parsed.slow) stringResource(R.string.diag_slow) else null,
     )
 }

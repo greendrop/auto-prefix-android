@@ -128,6 +128,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         startNanos: Long,
         holdMs: Long,
     ) {
+        val startedAtMs = SystemClock.elapsedRealtime() - (System.nanoTime() - startNanos) / 1_000_000
         lateinit var pending: PendingSelection
         pending = PendingSelection(
             options = options,
@@ -140,7 +141,8 @@ class PrefixRedirectionService : CallRedirectionService() {
             PendingSelections.clear(pending)
             if (ownPending === pending) ownPending = null
             val elapsedMs = (System.nanoTime() - startNanos) / 1_000_000
-            record(selectionLogMessage(variant, number, original, outcome, elapsedMs))
+            val shownMs = pending.shownAtMs?.let { it - startedAtMs }
+            record(selectionLogMessage(variant, number, original, outcome, elapsedMs, shownMs))
         }
         ownPending = pending
         PendingSelections.set(pending)

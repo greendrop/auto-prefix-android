@@ -27,7 +27,7 @@
     <string name="onboarding_step2_title">Register prefixes</string>
     <string name="onboarding_step2_description">184 and 186 are already included</string>
     <string name="onboarding_start">Start setup</string>
-    <string name="onboarding_timeout">If you don\'t choose within about 3.5 seconds, the call is placed without a prefix</string>
+    <string name="onboarding_timeout">If you don\'t choose within about 3.5 seconds, the call is placed without a prefix. While a screen reader such as TalkBack is on, the dialog is not shown and the call is placed without a prefix</string>
     <string name="onboarding_emergency">No prefix is added to emergency calls (110, 118, 119, etc.)</string>
 
     <string name="add_title">Add prefix</string>
@@ -112,6 +112,7 @@
     <string name="diag_reason_replaced">Replaced by the next call</string>
     <string name="diag_reason_locked">Device locked</string>
     <string name="diag_reason_not_interactive">Voice command</string>
+    <string name="diag_reason_screen_reader">Screen reader</string>
     <string name="diag_reason_cold_start">Just after launch</string>
 
     <string name="reason_no_prefix">No prefix set</string>

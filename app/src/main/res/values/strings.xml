@@ -27,7 +27,7 @@
     <string name="onboarding_step2_title">プレフィックスを登録</string>
     <string name="onboarding_step2_description">184・186はあらかじめ入っています</string>
     <string name="onboarding_start">設定をはじめる</string>
-    <string name="onboarding_timeout">発信時に選ばずに約3.5秒たつと、プレフィックスなしで発信します</string>
+    <string name="onboarding_timeout">発信時に選ばずに約3.5秒たつと、プレフィックスなしで発信します。TalkBackなどの画面読み上げがオンのときは、ダイアログを出さずにプレフィックスなしで発信します</string>
     <string name="onboarding_emergency">緊急通報（110・118・119など）にはプレフィックスを付けません</string>
 
     <string name="add_title">プレフィックスを追加</string>
@@ -112,6 +112,7 @@
     <string name="diag_reason_replaced">次の発信に置き換え</string>
     <string name="diag_reason_locked">ロック中</string>
     <string name="diag_reason_not_interactive">音声操作</string>
+    <string name="diag_reason_screen_reader">画面読み上げ</string>
     <string name="diag_reason_cold_start">起動直後</string>
 
     <string name="reason_no_prefix">プレフィックス未設定</string>

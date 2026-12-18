@@ -53,6 +53,25 @@ class PrefixEditViewModelTest {
         assertEquals("非通知", vm.state.name)
         assertTrue(vm.save())
         assertEquals(PrefixEntry.ID_184, settings.prefixes.last().id)
+        // 既定の名前のままなら、名前は持たせない（表示のときの言語で訳す）。
+        assertEquals("", settings.prefixes.last().name)
+    }
+
+    @Test
+    fun renamed_preset_keeps_its_name() {
+        val vm = add(PrefixEntry(PrefixEntry.ID_186, "Show number", "186", true))
+        vm.setName("会社用")
+        assertTrue(vm.save())
+        assertEquals("会社用", settings.prefixes.last().name)
+    }
+
+    @Test
+    fun edit_shows_resolved_name_for_unchanged_preset() {
+        settings.prefixes = listOf(PrefixEntry(PrefixEntry.ID_184, "", "184", false))
+        val vm = PrefixEditViewModel(settings, PrefixEntry.ID_184, displayName = { _, _ -> "Hide number" }) { "new" }
+        assertEquals("Hide number", vm.state.name)
+        assertTrue(vm.save())
+        assertEquals("", settings.prefixes.single().name)
     }
 
     @Test

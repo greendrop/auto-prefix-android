@@ -15,15 +15,34 @@ data class PrefixEntry(
     /** あらかじめ入っている候補（184・186）か。 */
     val isPreset: Boolean get() = id in PRESET_IDS
 
+    /** 候補で、名前を変えていないか。そのとき表示名は言語に合わせて解決する。 */
+    val hasDefaultName: Boolean get() = isDefaultName(id, name)
+
     companion object {
         const val ID_184 = "preset-184"
         const val ID_186 = "preset-186"
         private val PRESET_IDS = setOf(ID_184, ID_186)
 
-        /** あらかじめ入っている候補。既定ではオフ。削除・並べ替え・オン/オフは他と同じ。 */
+        /**
+         * 候補の既定の名前（言語ごとの訳を含む）と、以前の版が保存していた名前。
+         * 保存された名前がこのどれかなら「名前を変えていない」とみなし、表示のときの言語で訳す。
+         */
+        private val DEFAULT_NAMES = mapOf(
+            ID_184 to setOf("非通知（184）", "非通知", "Hide number", "Hide number (184)"),
+            ID_186 to setOf("番号通知（186）", "番号通知", "Show number", "Show number (186)"),
+        )
+
+        /** [id] の候補で、[name] が名前未変更（空、または既定の名前）か。 */
+        fun isDefaultName(id: String, name: String): Boolean =
+            id in PRESET_IDS && (name.isBlank() || name in DEFAULT_NAMES.getValue(id))
+
+        /**
+         * あらかじめ入っている候補。既定ではオフ。削除・並べ替え・オン/オフは他と同じ。
+         * 名前は空にしておき、表示側（`ui`）が言語に合わせて解決する。
+         */
         fun presets(): List<PrefixEntry> = listOf(
-            PrefixEntry(ID_184, "非通知（184）", "184", enabled = false),
-            PrefixEntry(ID_186, "番号通知（186）", "186", enabled = false),
+            PrefixEntry(ID_184, "", "184", enabled = false),
+            PrefixEntry(ID_186, "", "186", enabled = false),
         )
     }
 }

@@ -38,6 +38,8 @@ class PrefixEditViewModel(
     private val settings: SettingsRepository,
     private val editingId: String? = null,
     seed: PrefixEntry? = null,
+    /** 保存された名前を、入力欄に出す名前にする。候補で名前未変更なら、いまの言語の名前にする。 */
+    private val displayName: (id: String, name: String) -> String = { _, name -> name },
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
 
@@ -45,7 +47,7 @@ class PrefixEditViewModel(
 
     private val _uiState = MutableStateFlow(
         PrefixEditState(
-            name = original?.name ?: seed?.name.orEmpty(),
+            name = original?.let { displayName(it.id, it.name) } ?: seed?.name.orEmpty(),
             number = original?.number ?: seed?.number.orEmpty(),
             isEditing = original != null,
         ),
@@ -73,8 +75,11 @@ class PrefixEditViewModel(
             return false
         }
         val list = settings.prefixes
-        val entry = original?.copy(name = name, number = number)
-            ?: PrefixEntry(id = uniqueId(list), name = name, number = number, enabled = true)
+        val id = original?.id ?: uniqueId(list)
+        // 候補の既定の名前のまま保存するときは、名前を持たせない（表示のときの言語で訳すため）。
+        val storedName = if (PrefixEntry.isDefaultName(id, name)) "" else name
+        val entry = original?.copy(name = storedName, number = number)
+            ?: PrefixEntry(id = id, name = storedName, number = number, enabled = true)
         settings.prefixes = list.upserted(entry)
         return true
     }

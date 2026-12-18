@@ -147,10 +147,11 @@ private fun PickerContent(
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             DialogDivider()
             pending.options.forEach { option ->
+                val optionName = prefixDisplayName(option.id, option.name)
                 DialogOption(
-                    name = option.name,
+                    name = optionName,
                     code = option.prefix,
-                    label = stringResource(R.string.picker_option_label, option.name),
+                    label = stringResource(R.string.picker_option_label, optionName),
                     onClick = { onChoose(option) },
                 )
             }

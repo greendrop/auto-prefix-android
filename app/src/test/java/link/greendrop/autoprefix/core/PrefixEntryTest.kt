@@ -22,6 +22,17 @@ class PrefixEntryTest {
     }
 
     @Test
+    fun default_name_is_detected_only_for_unchanged_presets() {
+        assertTrue(PrefixEntry.presets().all { it.hasDefaultName })
+        assertTrue(PrefixEntry(PrefixEntry.ID_184, "非通知（184）", "184", true).hasDefaultName)
+        assertTrue(PrefixEntry(PrefixEntry.ID_184, "Hide number", "184", true).hasDefaultName)
+        assertTrue(PrefixEntry(PrefixEntry.ID_186, "番号通知", "186", true).hasDefaultName)
+        assertTrue(!PrefixEntry(PrefixEntry.ID_184, "会社用", "184", true).hasDefaultName)
+        // 名前が同じでも、候補でなければ訳さない。
+        assertTrue(!PrefixEntry("x", "非通知", "184", true).hasDefaultName)
+    }
+
+    @Test
     fun first_enabled_follows_order() {
         assertEquals(a, listOf(b, a, c).firstEnabled())
         assertEquals(c, listOf(b, c, a).firstEnabled())

@@ -70,10 +70,11 @@ internal fun OnboardingContent(onStart: () -> Unit, modifier: Modifier = Modifie
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_phone_line),
+                    // アプリアイコンと同じマーク（受話器＋プラス）。アイコンの背景と同じ比率で、タイルいっぱいに置く。
+                    painter = painterResource(R.drawable.ic_app_mark),
                     contentDescription = null,
                     tint = colors.onPrimary,
-                    modifier = Modifier.size(AppTileIconSize),
+                    modifier = Modifier.size(AppTileSize),
                 )
             }
             Spacer(Modifier.size(AutoPrefixSpacing.space8))
@@ -177,7 +178,6 @@ private fun StepCard(number: Int, title: String, description: String, notes: Lis
 }
 
 private val AppTileSize = AutoPrefixSpacing.space40 + AutoPrefixSpacing.space40 / 2 + AutoPrefixSpacing.space16
-private val AppTileIconSize = AutoPrefixSpacing.space28 + AutoPrefixSpacing.space4
 private val StepNumberSize = AutoPrefixSpacing.space28
 
 @Preview(name = "ライト", widthDp = 390, heightDp = 800)

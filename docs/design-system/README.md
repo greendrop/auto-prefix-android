@@ -65,7 +65,7 @@ Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/`
 | NoticeCard | `NoticeCard` |
 | Button | `PrimaryButton`・`SecondaryButton`・`TertiaryButton`・`DestructiveButton`・`AutoPrefixIconButton` |
 
-アイコンは `res/drawable` の `ic_add`・`ic_drag_handle`・`ic_phone_line`・`ic_phone_off`・`ic_warning`・`ic_settings`・`ic_arrow_back`・`ic_close`（`docs/design-system/assets/Icons/` の SVG から変換）。
+アイコンは `res/drawable` の `ic_add`・`ic_drag_handle`・`ic_phone_line`・`ic_warning`・`ic_settings`・`ic_arrow_back`・`ic_close`（`docs/design-system/assets/Icons/` の SVG から変換）。
 
 ## 部品の決まり
 

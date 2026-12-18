@@ -171,7 +171,7 @@ private fun PickerContent(
             SecondaryButton(
                 text = stringResource(R.string.picker_cancel),
                 onClick = onCancel,
-                iconRes = R.drawable.ic_phone_off,
+                iconRes = R.drawable.ic_close,
             )
         }
     }

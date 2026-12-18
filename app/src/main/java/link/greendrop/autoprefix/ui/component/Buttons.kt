@@ -126,7 +126,7 @@ private fun ButtonsPreview() {
     PreviewSurface {
         Row(horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8), verticalAlignment = Alignment.CenterVertically) {
             PrimaryButton(text = "設定する", onClick = {})
-            SecondaryButton(text = "キャンセル", onClick = {}, iconRes = R.drawable.ic_phone_off)
+            SecondaryButton(text = "キャンセル", onClick = {}, iconRes = R.drawable.ic_close)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8), verticalAlignment = Alignment.CenterVertically) {
             TertiaryButton(text = "すべて表示", onClick = {})

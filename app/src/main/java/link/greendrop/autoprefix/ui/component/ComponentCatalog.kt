@@ -123,7 +123,7 @@ private fun ComponentCatalogPreview() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PrimaryButton(text = "設定する", onClick = {})
-                    SecondaryButton(text = "キャンセル", onClick = {}, iconRes = R.drawable.ic_phone_off)
+                    SecondaryButton(text = "キャンセル", onClick = {}, iconRes = R.drawable.ic_close)
                 }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space8),

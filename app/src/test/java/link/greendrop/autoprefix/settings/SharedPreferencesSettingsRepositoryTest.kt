@@ -47,6 +47,16 @@ class SharedPreferencesSettingsRepositoryTest {
     private fun repo() = SharedPreferencesSettingsRepository(prefs) { "new" }
 
     @Test
+    fun first_launch_names_presets_in_current_language() {
+        val english = PrefixEntry.presets("Hide number", "Show number")
+        val repo = SharedPreferencesSettingsRepository(prefs, presets = { english }) { "new" }
+        assertEquals(english, repo.prefixes)
+        // 作ったあとは、保存した名前をそのまま使う。
+        val later = SharedPreferencesSettingsRepository(prefs, presets = { PrefixEntry.presets("非通知", "番号通知") }) { "x" }
+        assertEquals(english, later.prefixes)
+    }
+
+    @Test
     fun first_launch_has_presets_off_and_dialog_off() {
         val repo = repo()
         assertEquals(PrefixEntry.presets(), repo.prefixes)

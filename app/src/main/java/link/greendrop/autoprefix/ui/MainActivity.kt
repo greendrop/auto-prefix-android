@@ -230,7 +230,6 @@ class MainActivity : AppCompatActivity() {
                                     settings = settings,
                                     editingId = current.id,
                                     seed = current.seedId?.let { PrefixEntry(it, current.seedName, current.seedNumber, true) },
-                                    displayName = { id, name -> prefixDisplayName(this@MainActivity, id, name) },
                                 )
                             }
                             EditPrefixScreen(

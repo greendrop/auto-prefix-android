@@ -216,7 +216,7 @@ private fun DraggableRow(
     var heightPx by remember { mutableFloatStateOf(1f) }
     PrefixListRow(
         code = entry.number,
-        name = prefixDisplayName(entry.id, entry.name),
+        name = entry.name,
         enabled = entry.enabled,
         onEnabledChange = onEnabledChange,
         onClick = onClick,

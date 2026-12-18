@@ -1,8 +1,10 @@
 package link.greendrop.autoprefix.ui
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import link.greendrop.autoprefix.settings.SharedPreferencesSettingsRepository
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -169,9 +172,15 @@ private fun PickerContent(
     }
 }
 
-/** 「プレフィックスなし」の背景が満ちる割合。期限までの時間で、左から右へ 0 → 1。 */
+/**
+ * 「プレフィックスなし」の背景が満ちる割合。期限までの時間で、左から右へ 0 → 1。
+ * 端末の「アニメーションを削除」（Reduce Motion）がオンのときは動かさず、最初から満ちた状態で止める。
+ * 時間切れの動作は変わらない。
+ */
 @Composable
 private fun rememberFillProgress(pending: PendingSelection): () -> Float {
+    val context = LocalContext.current
+    if (remember { isReduceMotion(context.contentResolver) }) return { 1f }
     val total = pending.holdMs.coerceAtLeast(1)
     val remainingAtStart = (pending.deadlineAtMs - SystemClock.elapsedRealtime()).coerceIn(0, total)
     val progress = remember { Animatable(1f - remainingAtStart.toFloat() / total) }
@@ -180,5 +189,9 @@ private fun rememberFillProgress(pending: PendingSelection): () -> Float {
     }
     return { progress.value }
 }
+
+/** 端末のアニメーションの倍率が 0（「アニメーションを削除」）か。 */
+private fun isReduceMotion(resolver: ContentResolver): Boolean =
+    Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 private const val REFRONT_DELAY_MS = 300L

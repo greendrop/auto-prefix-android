@@ -82,6 +82,16 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 
 上の 2 つで使うツールのバージョンは `mise.toml` / `mise.lock` で固定する。`mise install` で pre-commit フック（lefthook → betterleaks）も入る。
 
+## OSS 公開の方針（Phase 4）
+
+- ライセンスは Apache-2.0。依存ライブラリはすべて Apache-2.0 で、矛盾はない（`docs/oss/license-review.md`）。
+- コミット履歴はそのまま公開する。公開前に、Issue・PR を全件点検して、必要なら編集する。
+- 最初のリリースは 0.1.0。署名は手元で行う。
+- README などの文書は、日本語と English で書く。
+- 依存を足したら、AboutLibraries の出力でライセンスを確認する。Apache-2.0 と矛盾するものは入れない。
+- ほかの AI エージェントも使ってよい。使い始める前に、出力の権利と公開の可否を規約で確認し、`docs/oss/license-review.md` に追記する（条件は同文書の「4.」）。
+- 番号・個人情報を、文書・Issue・PR に書かない。
+
 ## やらないこと（Phase 2 から継続）
 
-正規表現・SIM ごとの設定・事業者プリセット、「番号の先頭の0を取る」、通話履歴の読み取りと書き換え、設定のインポート/エクスポート、OSS 公開・CD・Play 申請、Compatibility 層（必要になるまで作らない）。
+正規表現・SIM ごとの設定・事業者プリセット、「番号の先頭の0を取る」、通話履歴の読み取りと書き換え、設定のインポート/エクスポート、CD・Play 申請、Compatibility 層（必要になるまで作らない）。

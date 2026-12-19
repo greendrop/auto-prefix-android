@@ -95,6 +95,7 @@ cd auto-prefix-android
 - [判定ルール](docs/call-rules.md)
 - [設計上の決定の要約](docs/decisions.md)
 - [プライバシー](docs/privacy.md)
+- [リリース手順](docs/release.md)
 - [動作確認した端末](docs/device-compatibility.md)
 - [デザインシステム](docs/design-system/README.md)
 

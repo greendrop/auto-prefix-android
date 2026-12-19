@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 署名鍵（Git に置かない）
+*.jks
+*.keystore
+*.p12

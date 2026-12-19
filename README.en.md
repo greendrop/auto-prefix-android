@@ -97,6 +97,7 @@ Most documents under `docs/` are written in Japanese.
 - [Call rules](docs/call-rules.md)
 - [Summary of design decisions](docs/decisions.md)
 - [Privacy](docs/privacy.md)
+- [Release procedure (Japanese)](docs/release.md)
 - [Verified devices](docs/device-compatibility.md)
 - [Design system](docs/design-system/README.md)
 

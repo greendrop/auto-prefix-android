@@ -1,20 +1,69 @@
 name: Release
 
-# v* のタグを push すると、署名済みの APK を作り、ドラフトのプレリリースを作る。
-# ドラフトは、実機でリリースビルドを確認してから、手動で公開する（docs/release.md）。
+# 版（versionName）を上げた変更が main に入ると、その版のタグとリリースがまだなければ、
+# 承認のあとで署名済みの APK を作り、ドラフトのプレリリースを作る。
+# タグは、ドラフトを公開するときに作られる。公開は、実機でリリースビルドを確認してから手動で行う（docs/release.md）。
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [app/build.gradle.kts]
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Secrets は使わない。承認の前に、リリースが要るかどうかだけを判断する。
+    # ドラフトのリリースを見るために、contents: write が要る。
+    permissions:
+      contents: write
+    outputs:
+      needed: ${{ steps.version.outputs.needed }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gradle=app/build.gradle.kts
+          version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "$gradle")"
+          code="$(sed -n 's/^ *versionCode = \([0-9][0-9]*\)$/\1/p' "$gradle")"
+          if ! [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::versionName($version)が MAJOR.MINOR.PATCH ではありません"
+            exit 1
+          fi
+          expected=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          if [ "$code" != "$expected" ]; then
+            echo "::error::versionCode($code)が versionName($version)から決まる値($expected)と一致しません"
+            exit 1
+          fi
+          # タグがある（公開済み）か、ドラフトがあるときは、作らない
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$version のリリースは既にあります。作りません。"
+            needed=false
+          else
+            needed=true
+          fi
+          {
+            echo "version=$version"
+            echo "needed=$needed"
+          } >> "$GITHUB_OUTPUT"
+
   release:
     name: Build and draft release
+    needs: check
+    if: needs.check.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # 署名鍵は Environment の Secrets に置く。承認者の承認を待ってから実行する。
@@ -22,26 +71,11 @@ jobs:
     permissions:
       contents: write
     env:
-      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-
-      - name: Check tag
-        run: |
-          # タグは main の履歴にあるコミットだけ
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::タグが main の履歴にありません"
-            exit 1
-          fi
-          version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
-          if [ "$TAG" != "v$version" ]; then
-            echo "::error::タグ($TAG)が versionName($version)と一致しません"
-            exit 1
-          fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       # gradle/gradle-daemon-jvm.properties の toolchainVersion と合わせる
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -88,12 +122,13 @@ jobs:
             cat "dist/autoprefix-$VERSION.apk.sha256"
             echo '```'
             echo
-            echo "動作確認した端末 / Tested devices: [docs/device-compatibility.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/device-compatibility.md)"
+            echo "動作確認した端末 / Tested devices: [docs/device-compatibility.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/device-compatibility.md)"
             echo
             echo "既知の問題 / Known issues: （公開の前に、ドラフトで追記する / add in the draft before publishing）"
             echo
           } > dist/notes.md
           prerelease=""
           case "$VERSION" in 0.*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" "dist/autoprefix-$VERSION.apk" "dist/autoprefix-$VERSION.apk.sha256" \
-            --draft --verify-tag $prerelease --title "$TAG" --notes-file dist/notes.md --generate-notes
+          # タグは作らない（ドラフトを公開するときに、--target のコミットに作られる）
+          gh release create "v$VERSION" "dist/autoprefix-$VERSION.apk" "dist/autoprefix-$VERSION.apk.sha256" \
+            --draft --target "$GITHUB_SHA" $prerelease --title "v$VERSION" --notes-file dist/notes.md --generate-notes

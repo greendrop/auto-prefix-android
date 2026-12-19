@@ -6,7 +6,7 @@
 
 - `versionName` は `MAJOR.MINOR.PATCH`（最初は `0.1.0`）。0.x はプレリリース。
 - `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`（0.1.0 → 100、0.2.3 → 203、1.0.0 → 10000）。必ず前の版より大きくする。
-- 版は `app/build.gradle.kts` の `defaultConfig` で更新する。ワークフローは、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する（違うと失敗する）。
+- 版は `app/build.gradle.kts` の `defaultConfig` で更新する。`scripts/check-version.sh` が、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する。CI（`ci.yml`）の PR で同じ検査をするので、`main` にマージしたあとの `release` ワークフローでは失敗しない。
 
 ## 署名鍵
 

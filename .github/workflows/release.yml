@@ -36,18 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gradle=app/build.gradle.kts
-          version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "$gradle")"
-          code="$(sed -n 's/^ *versionCode = \([0-9][0-9]*\)$/\1/p' "$gradle")"
-          if ! [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "::error::versionName($version)が MAJOR.MINOR.PATCH ではありません"
-            exit 1
-          fi
-          expected=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
-          if [ "$code" != "$expected" ]; then
-            echo "::error::versionCode($code)が versionName($version)から決まる値($expected)と一致しません"
-            exit 1
-          fi
+          version="$(scripts/check-version.sh)"
           # タグがある（公開済み）か、ドラフトがあるときは、作らない
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$version のリリースは既にあります。作りません。"

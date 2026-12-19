@@ -42,16 +42,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="$(scripts/check-version.sh)"
-          # タグがある（公開済み）か、ドラフトがあるときは、作らない
-          # 「見つからない」以外の失敗（権限・ネットワークなど）は、「ない」と扱わずに止める
-          if err="$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" 2>&1 >/dev/null)"; then
-            echo "v$version のリリースは既にあります。作りません。"
-            needed=false
-          elif grep -q "release not found" <<<"$err"; then
-            needed=true
-          else
-            echo "::error::リリースの有無を確認できません: $err"
+          # 公開済みのリリースと、ドラフトのリリースを、一覧から直接探す（ドラフトの tag_name は、公開時に作るタグの名前）
+          # 一覧を取れないときは、「ない」と扱わずに止める
+          if ! found="$(TAG_NAME="v$version" gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+              --jq '.[] | select(.tag_name == env.TAG_NAME) | .id')"; then
+            echo "::error::リリースの一覧を取得できません"
             exit 1
+          fi
+          if [ -n "$found" ]; then
+            echo "v$version のリリース（ドラフトを含む）は既にあります。作りません。"
+            needed=false
+          else
+            needed=true
           fi
           {
             echo "version=$version"

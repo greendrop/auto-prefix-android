@@ -31,7 +31,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## 手順
 
-1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` とを含める。CI が通ったら `main` にマージする。
+1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` を直す。CI が通ったら `main` にマージする。
 2. `main` の最新にタグを付けて push する。
 
 ```sh
@@ -64,7 +64,7 @@ git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
 - 先頭: チェックサム（SHA-256）、動作確認した端末へのリンク、既知の問題の欄（日本語と English）。
 - 続き: 前のタグから今回のタグまでにマージした PR の一覧（GitHub の自動生成）。分類は `.github/release.yml`（ラベルで、機能・修正・文書・依存と CI・その他）。
 
-公開の前に、ドラフトの本文を読んで直す。
+公開の前に、ドラフトの本文を読んで直す。端末へのリンクは、タグ時点の `docs/device-compatibility.md` を指す（実機の確認の結果を記録したら、その PR をタグより前にマージしておく）。自動生成には PR のタイトルとユーザー名が載る。
 
 - 「既知の問題」を書く（なければ「なし / None」）。
 - PR のタイトルは日本語のまま載る。利用者に見えない変更（CI など）は削ってよい。

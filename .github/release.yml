@@ -1,10 +1,5 @@
 # GitHub Releases の自動生成のリリースノート（gh release create --generate-notes）の設定
 changelog:
-  exclude:
-    labels:
-      - ai-review:request
-      - ai-review:pass
-      - ai-review:caution
   categories:
     - title: 機能 / Features
       labels: [enhancement]

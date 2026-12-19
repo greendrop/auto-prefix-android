@@ -1,0 +1,68 @@
+name: 不具合の報告 / Bug report
+description: 動作がおかしいとき / Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **電話番号を書かないでください（ログ・スクリーンショットも）。** ダミーの番号を使ってください。
+        **Do not write real phone numbers (including in logs and screenshots).** Use dummy numbers.
+
+        緊急通報（110・118・119）には、再現のためでも発信しないでください。/ Never call emergency numbers to reproduce.
+  - type: input
+    id: device
+    attributes:
+      label: 機種 / Device
+      placeholder: Google Pixel 9 Pro
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android のバージョン / Android version
+      placeholder: "17 (API 37)"
+    validations:
+      required: true
+  - type: input
+    id: phone-app
+    attributes:
+      label: 電話アプリ / Phone app
+      placeholder: Google Phone
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: アプリのバージョン / App version
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: ロール（通話リダイレクト）の状態 / Call redirection role
+      options:
+        - 設定済み / Granted
+        - 未設定 / Not granted
+        - 分からない / Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順 / Steps to reproduce
+      description: 電話番号は「090-XXXX-XXXX」のように伏せてください。/ Mask numbers, e.g. "090-XXXX-XXXX".
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した動作と、実際の動作 / Expected and actual behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 確認 / Checklist
+      options:
+        - label: 電話番号・個人情報を書いていない / I did not include phone numbers or personal data
+          required: true

@@ -1,0 +1,28 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+
+  // 個人リポジトリ共通の設定を継承（config:recommended・minimumReleaseAge・schedule・ラベルなど）
+  // https://github.com/greendrop/renovate-config
+  extends: [
+    'github>greendrop/renovate-config:default.json5',
+    // GitHub Actions を commit SHA で固定する（zizmor・ghalint の指摘に合わせる）
+    'helpers:pinGitHubActionDigests'
+  ],
+
+  // 有効化するマネージャー（ここに挙げたもの以外は無効）
+  enabledManagers: ['github-actions', 'mise', 'gradle', 'gradle-wrapper'],
+
+  // enabledManagers で挙げた各マネージャーを明示的に有効化
+  'github-actions': {
+    enabled: true
+  },
+  mise: {
+    enabled: true
+  },
+  gradle: {
+    enabled: true
+  },
+  'gradle-wrapper': {
+    enabled: true
+  }
+}

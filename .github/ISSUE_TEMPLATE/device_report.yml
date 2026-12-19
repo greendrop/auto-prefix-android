@@ -1,0 +1,48 @@
+name: 端末の動作報告 / Device report
+description: 自分の端末で動いたか（動かなかったか）を知らせる / Tell us whether it works on your device
+labels: [device-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **電話番号を書かないでください。** 発信のテストは、自分の別回線、または了承を得た相手に、短時間・最小回数で行ってください。緊急通報（110・118・119）には発信しないでください。
+        **Do not write phone numbers.** Test only with your own other line or with consent, briefly and minimally. Never call emergency numbers.
+
+        結果は [docs/device-compatibility.md](https://github.com/greendrop/auto-prefix-android/blob/main/docs/device-compatibility.md) の表に足せます。/ You can also add a row to that table via PR.
+  - type: input
+    id: device
+    attributes:
+      label: 機種 / Device
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android のバージョン / Android version
+    validations:
+      required: true
+  - type: input
+    id: phone-app
+    attributes:
+      label: 電話アプリ / Phone app
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: アプリのバージョン / App version
+    validations:
+      required: true
+  - type: checkboxes
+    id: results
+    attributes:
+      label: 動いた項目 / What worked
+      options:
+        - label: ロールを設定できた / The role could be set
+        - label: 発信時に選択ダイアログが出た / The dialog appeared on a call
+        - label: 選んだプレフィックスが付いて発信された / The chosen prefix was applied
+        - label: 「プレフィックスなし」と時間切れで、そのまま発信された / "No prefix" and timeout placed the call unchanged
+  - type: textarea
+    id: notes
+    attributes:
+      label: 確認できなかったこと・気づいたこと / What you could not check, and notes

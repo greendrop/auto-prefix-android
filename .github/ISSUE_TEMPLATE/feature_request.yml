@@ -1,0 +1,27 @@
+name: 機能の要望 / Feature request
+description: 新しい機能や改善の提案 / Suggest a feature or improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        実現できない・扱わない機能があります（正規表現、SIM ごとの設定、事業者のプリセット、通話履歴の読み取りなど）。先に [AGENTS.md](https://github.com/greendrop/auto-prefix-android/blob/main/AGENTS.md) と [docs/decisions.md](https://github.com/greendrop/auto-prefix-android/blob/main/docs/decisions.md) を見てください。
+        Some features are out of scope (regex, per-SIM settings, carrier presets, call-log access). Please check those documents first.
+
+        電話番号は書かないでください。/ Do not write phone numbers.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること / The problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案 / Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 代わりの方法 / Alternatives considered

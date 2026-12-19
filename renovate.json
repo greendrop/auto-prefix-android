@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "GitHub Actions を週 1 回まとめる",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Gradle（依存・プラグイン・ラッパー）を週 1 回まとめる",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "groupName": "Gradle"
+    },
+    {
+      "description": "mise のツール（actionlint・ghalint・zizmor など）を週 1 回まとめる",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    }
+  ]
+}

@@ -45,3 +45,4 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 - コミット履歴はそのまま公開する。最初のリリースは 0.1.0（プレリリース）で、署名は手元で行い、GitHub Releases に載せる。1.0 は、複数の端末の報告が集まってから。
 - README・SECURITY・Issue Forms は、日本語と English。CONTRIBUTING・AGENTS.md は日本語を主にして、要点を English で添える。
 - 動作確認した端末は [device-compatibility.md](device-compatibility.md) に記録する。機種固有の問題は、報告と PR を歓迎するが、対応は保証しない。
+- 依存の更新は Dependabot ではなく Renovate（GitHub App）で行う。Gradle・GitHub Actions・mise のツールを、週 1 回（月曜の朝）まとめて PR にする。公開から 7 日未満のバージョンは対象にしない（`mise.toml` の `minimum_release_age` と合わせる）。設定は `renovate.json`。

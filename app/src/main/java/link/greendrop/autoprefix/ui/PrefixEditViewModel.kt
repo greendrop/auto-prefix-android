@@ -9,13 +9,12 @@ import kotlinx.coroutines.flow.update
 import link.greendrop.autoprefix.core.PrefixEntry
 import link.greendrop.autoprefix.core.PrefixNameValidator
 import link.greendrop.autoprefix.core.PrefixValidator
-import link.greendrop.autoprefix.core.hasNumber
 import link.greendrop.autoprefix.core.removed
 import link.greendrop.autoprefix.core.upserted
 import link.greendrop.autoprefix.settings.SettingsRepository
 
-/** 番号を保存できない理由。[PrefixValidator.Error] に、一覧との重複を足したもの。 */
-enum class NumberIssue { EMPTY, NOT_DIGITS, TOO_SHORT, EMERGENCY, MOBILE, DUPLICATE }
+/** 番号を保存できない理由。[PrefixValidator.Error] と対応する。同じ番号は複数登録できる。 */
+enum class NumberIssue { EMPTY, NOT_DIGITS, TOO_SHORT, EMERGENCY, MOBILE }
 
 /** 「プレフィックスの設定」画面の状態。 */
 data class PrefixEditState(
@@ -91,7 +90,7 @@ class PrefixEditViewModel(
         PrefixValidator.Error.TOO_SHORT -> NumberIssue.TOO_SHORT
         PrefixValidator.Error.EMERGENCY -> NumberIssue.EMERGENCY
         PrefixValidator.Error.MOBILE -> NumberIssue.MOBILE
-        null -> if (settings.prefixes.hasNumber(number, exceptId = original?.id)) NumberIssue.DUPLICATE else null
+        null -> null
     }
 
     /** 候補（184・186）から追加するときは候補の id を使う。すでに使われていれば作り直す。 */

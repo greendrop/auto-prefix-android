@@ -170,11 +170,10 @@ fun NavigationRow(title: String, iconRes: Int, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** 候補の行。名前と説明を左に、番号を右に出す。[ListGroup] の中に置く。 */
+/** 候補の行。番号のバッジと名前を左に、「›」を右に出す。[ListGroup] の中に置く。 */
 @Composable
 fun SuggestionRow(
     name: String,
-    description: String,
     code: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -191,11 +190,14 @@ fun SuggestionRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space12),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AutoPrefixSpacing.space2)) {
-                Text(text = name, style = AutoPrefixType.bodyLarge.copy(fontWeight = FontWeight.W700), color = colors.ink)
-                Text(text = description, style = AutoPrefixType.caption, color = colors.inkMuted)
-            }
-            Text(text = code, style = AutoPrefixType.label, color = colors.primaryStrong)
+            PrefixBadge(code)
+            Text(text = name, style = AutoPrefixType.bodyLarge.copy(fontWeight = FontWeight.W700), color = colors.ink, modifier = Modifier.weight(1f))
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.inkMuted,
+                modifier = Modifier.size(20.dp),
+            )
         }
         if (showDivider) HorizontalDivider(thickness = 1.dp, color = colors.divider)
     }
@@ -231,8 +233,8 @@ private fun FormComponentsPreview() {
         CallExampleCard(title = "発信される番号の例", prefix = "184", number = "090-1234-5678")
         NavigationRow(title = "番号を自分で入力", iconRes = R.drawable.ic_edit, onClick = {})
         ListGroup {
-            SuggestionRow(name = "非通知", description = "相手に番号を表示しない", code = "184", onClick = {})
-            SuggestionRow(name = "番号通知", description = "相手に番号を表示する", code = "186", onClick = {}, showDivider = false)
+            SuggestionRow(name = "非通知", code = "184", onClick = {})
+            SuggestionRow(name = "番号通知", code = "186", onClick = {}, showDivider = false)
         }
     }
 }

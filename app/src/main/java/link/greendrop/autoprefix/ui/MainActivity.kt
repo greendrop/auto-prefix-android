@@ -213,7 +213,6 @@ class MainActivity : AppCompatActivity() {
                         Route.Add -> {
                             BackHandler { route = Route.Main }
                             AddPrefixScreen(
-                                registeredNumbers = remember { settings.prefixes.map { it.number }.toSet() },
                                 onClose = { route = Route.Main },
                                 onCustom = { route = Route.Edit(null, null, "", "", fromAdd = true, nonce = System.nanoTime()) },
                                 onPickPreset = {

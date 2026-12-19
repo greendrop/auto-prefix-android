@@ -67,10 +67,27 @@ class PrefixEditViewModelTest {
     }
 
     @Test
-    fun editing_without_changing_number_is_not_a_duplicate() {
-        val vm = edit("a")
-        vm.setName("別の名前")
+    fun same_number_can_be_saved_twice() {
+        val vm = add()
+        vm.input("別名", "0000")
         assertTrue(vm.save())
+        assertEquals(listOf("0000", "184", "0000"), settings.prefixes.map { it.number })
+    }
+
+    @Test
+    fun preset_184_can_be_added_even_when_registered() {
+        val vm = add(PrefixEntry(PrefixEntry.ID_184, "非通知", "184", true))
+        assertTrue(vm.save())
+        assertEquals(listOf("0000", "184", "184"), settings.prefixes.map { it.number })
+        assertEquals(listOf("a", PrefixEntry.ID_184, "new"), settings.prefixes.map { it.id })
+    }
+
+    @Test
+    fun editing_to_another_entrys_number_is_allowed() {
+        val vm = edit("a")
+        vm.setNumber("184")
+        assertTrue(vm.save())
+        assertEquals("184", settings.prefixes.first().number)
     }
 
     @Test
@@ -95,7 +112,6 @@ class PrefixEditViewModelTest {
             "070" to NumberIssue.MOBILE,
             "0801" to NumberIssue.MOBILE,
             "090" to NumberIssue.MOBILE,
-            "0000" to NumberIssue.DUPLICATE,
         )
         for ((number, issue) in cases) {
             val vm = add()
@@ -104,15 +120,6 @@ class PrefixEditViewModelTest {
             assertEquals(number, issue, vm.state.numberError)
         }
         assertEquals(2, settings.prefixes.size)
-    }
-
-    @Test
-    fun editing_to_another_entrys_number_is_a_duplicate() {
-        val vm = edit("a")
-        vm.setNumber("184")
-        assertFalse(vm.save())
-        assertEquals(NumberIssue.DUPLICATE, vm.state.numberError)
-        assertEquals("0000", settings.prefixes.first().number)
     }
 
     @Test

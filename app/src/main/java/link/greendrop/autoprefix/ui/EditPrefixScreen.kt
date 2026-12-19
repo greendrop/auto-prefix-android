@@ -88,12 +88,6 @@ internal fun EditPrefixContent(
                 onNavigate = onBack,
             )
             AutoPrefixTextField(
-                label = stringResource(R.string.edit_name_label),
-                value = state.name,
-                onValueChange = onNameChange,
-                error = state.nameError?.let { nameErrorText(it) },
-            )
-            AutoPrefixTextField(
                 label = stringResource(R.string.edit_number_label),
                 value = state.number,
                 onValueChange = onNumberChange,
@@ -106,6 +100,12 @@ internal fun EditPrefixContent(
                 title = stringResource(R.string.edit_example_title),
                 prefix = state.number.trim().ifEmpty { "---" },
                 number = EXAMPLE_NUMBER,
+            )
+            AutoPrefixTextField(
+                label = stringResource(R.string.edit_name_label),
+                value = state.name,
+                onValueChange = onNameChange,
+                error = state.nameError?.let { nameErrorText(it) },
             )
             if (state.isEditing) {
                 DestructiveButton(text = stringResource(R.string.edit_delete), onClick = { confirming = true })
@@ -159,7 +159,6 @@ private fun numberErrorText(issue: NumberIssue): String = stringResource(
         NumberIssue.TOO_SHORT -> R.string.edit_error_number_too_short
         NumberIssue.EMERGENCY -> R.string.edit_error_number_emergency
         NumberIssue.MOBILE -> R.string.edit_error_number_mobile
-        NumberIssue.DUPLICATE -> R.string.edit_error_number_duplicate
     },
 )
 

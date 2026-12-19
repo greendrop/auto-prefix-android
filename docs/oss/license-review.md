@@ -56,7 +56,7 @@ AboutLibraries（15.3.0）の `exportLibraryDefinitionsRelease` の出力（rele
 
 | 対象 | 確認結果 |
 | --- | --- |
-| コミットの共著者 | 73 件すべて、作者本人と Claude（Anthropic）のみ。ほかの AI ツール・人の共著はない |
+| コミットの共著者 | 履歴 106 件のうち、`Co-Authored-By` があるのは 73 件で、すべて Claude（Anthropic）。ほかの AI ツール・人の共著の記載はない |
 | フォント | 同梱なし。システムのフォントを使う（`FontFamily.Monospace` のみ指定） |
 | アプリアイコン・画面のアイコン | `docs/design-system/assets/`。受話器＋プラスのオリジナル。Material Icons などの外部アイコンの取り込みはコードから確認できない |
 | 画面デザイン・デザインシステム | Claude Design（Anthropic）で作成。規約は 2. と同じ Anthropic の規約 |

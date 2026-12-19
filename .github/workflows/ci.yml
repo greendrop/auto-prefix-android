@@ -40,6 +40,8 @@ jobs:
       - name: Check no uses-permission
         run: |
           manifest=app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+          # パスが変わったときに、検査をすり抜けず失敗させる
+          test -f "$manifest"
           if grep -n "<uses-permission" "$manifest"; then
             echo "::error::uses-permission が追加されています（権限は追加しない方針です）"
             exit 1

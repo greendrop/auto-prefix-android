@@ -51,6 +51,12 @@ git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
    - 結果は [device-compatibility.md](device-compatibility.md) に記録する（実在の番号は書かない）。
 5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。問題があれば、ドラフトとタグを削除して直す。
 
+## 失敗したとき
+
+- 一時的な失敗（ネットワークなど）: Actions の画面で、そのタグの Run を「Re-run jobs」で再実行する。手動実行（`workflow_dispatch`）は設けない。
+- 再実行は、タグ時点のコミットのワークフローで動く。`release.yml` やコードを直した場合は、ドラフトとタグを削除し、直した `main` にタグを付け直す（`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`、そのあと手順 2）。
+- 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。同じタグのリリースがあると、`gh release create` が失敗する。
+
 ## リリースノート
 
 ワークフローが、ドラフトの本文を自動で作る。

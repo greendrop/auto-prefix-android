@@ -43,11 +43,15 @@ jobs:
         run: |
           version="$(scripts/check-version.sh)"
           # タグがある（公開済み）か、ドラフトがあるときは、作らない
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          # 「見つからない」以外の失敗（権限・ネットワークなど）は、「ない」と扱わずに止める
+          if err="$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" 2>&1 >/dev/null)"; then
             echo "v$version のリリースは既にあります。作りません。"
             needed=false
-          else
+          elif grep -q "release not found" <<<"$err"; then
             needed=true
+          else
+            echo "::error::リリースの有無を確認できません: $err"
+            exit 1
           fi
           {
             echo "version=$version"

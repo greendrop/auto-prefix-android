@@ -21,10 +21,10 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - CI の鍵は、リポジトリの Environment `release`（Required reviewers を設定する）の Secrets に置く。リポジトリ全体の Secrets には置かない。Secrets は次の 4 つ。
   - `AUTOPREFIX_KEYSTORE_BASE64`: `base64 < autoprefix-release.jks` の出力
   - `AUTOPREFIX_KEYSTORE_PASSWORD`・`AUTOPREFIX_KEY_ALIAS`・`AUTOPREFIX_KEY_PASSWORD`
-- 守りは次の 3 つで固める。ワークフローは `main` への push でだけ動くので、`main` に入れられる人が、署名の権限を持つことになる。
+- 守りは次の 3 つで固める。ワークフローは、`main` への push と手動実行で動く。手動実行の `check` ジョブの `main` の条件は、ブランチ上で書き換えられるので、本当の守りは Environment の設定である（必須）。`main` に入れられる人が、署名の権限を持つことになる。
   - `main` を保護する（PR とレビューが必須、force push の禁止）。
   - Required reviewers が、承認の前に、ビルドされるコミットの `release.yml` と `build.gradle.kts` を読む。
-  - Environment `release` の Deployment branches を `main` だけにする。Ruleset で、`v*` のタグの作成・更新・削除を管理者だけに制限する（タグは公開時に GitHub が作る。手でタグを打たせない）。
+  - Environment `release` の Deployment branches を `main` だけにする（手動実行を許すので必須。ブランチ上のワークフローで署名の Secrets を読ませない）。Ruleset で、`v*` のタグの作成・更新・削除を管理者だけに制限する（タグは公開時に GitHub が作る。手でタグを打たせない）。
 - バックアップ: 鍵ファイルとパスワードを、暗号化した保管先（パスワードマネージャーと、暗号化した外部媒体など）の 2 か所以上に置く。Secrets は読み出せないので、Secrets だけをバックアップにしない。鍵を失うと、同じ署名の更新を配れなくなる。
 - 漏えいしたとき: Environment の Secrets を削除し、新しい鍵を作り、新しい鍵で署名した版を案内する（署名が変わるため、利用者は再インストールが必要になる）。旧い鍵の APK を GitHub Releases から削除し、README と Release に経緯を書く。
 - ローカルで署名するときは、環境変数 `AUTOPREFIX_KEYSTORE`・`AUTOPREFIX_KEYSTORE_PASSWORD`・`AUTOPREFIX_KEY_ALIAS`・`AUTOPREFIX_KEY_PASSWORD` を渡して `./gradlew assembleRelease` を実行する（未設定なら署名なしの APK になる）。`scripts/verify-release.sh <apk>` で検査できる。

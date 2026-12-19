@@ -6,10 +6,17 @@ set -euo pipefail
 
 gradle="${1:-app/build.gradle.kts}"
 version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "$gradle")"
-code="$(sed -n 's/^ *versionCode = \([0-9][0-9]*\)$/\1/p' "$gradle")"
+# 行末のコメントがあっても読む
+code="$(sed -n 's/^ *versionCode = \([0-9][0-9]*\)\( *\/\/.*\)\{0,1\}$/\1/p' "$gradle")"
 
-if ! [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-  echo "::error::versionName($version)が MAJOR.MINOR.PATCH ではありません" >&2
+if [ -z "$code" ]; then
+  echo "::error::$gradle から versionCode（整数のリテラル）を読めません" >&2
+  exit 1
+fi
+# 先頭に 0 を付けない（08 は算術で 8 進数として誤る）
+num='(0|[1-9][0-9]*)'
+if ! [[ "$version" =~ ^$num\.$num\.$num$ ]]; then
+  echo "::error::versionName($version)が MAJOR.MINOR.PATCH（先頭に 0 を付けない数字）ではありません" >&2
   exit 1
 fi
 expected=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))

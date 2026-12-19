@@ -1,0 +1,25 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // 個人リポジトリ共通の設定を継承（config:recommended・minimumReleaseAge・schedule・ラベルなど）
+  // https://github.com/greendrop/renovate-config
+  extends: [
+    "github>greendrop/renovate-config:default.json5",
+    // GitHub Actions を commit SHA で固定する（zizmor・ghalint の指摘に合わせる）
+    "helpers:pinGitHubActionDigests",
+  ],
+  // 有効化するパッケージマネージャ
+  enabledManagers: ["github-actions", "mise", "gradle", "gradle-wrapper"],
+  packageRules: [
+    {
+      matchManagers: ["gradle", "gradle-wrapper"],
+      addLabels: ["gradle"],
+    },
+    {
+      matchManagers: ["github-actions", "mise"],
+      // minor / patch は CI 通過後に GitHub の自動マージ機能でマージする
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: true,
+      platformAutomerge: true,
+    },
+  ],
+}

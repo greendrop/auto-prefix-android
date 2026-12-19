@@ -32,7 +32,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 ## 手順
 
 1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` を直す。CI が通ったら `main` にマージする。
-2. `main` への push で `release` ワークフローが起動する（`app/build.gradle.kts` が変わったときだけ）。タグは打たない。
+2. `main` への push で `release` ワークフローが起動する（`app/build.gradle.kts` が変わったときだけ）。タグは打たない。`app/build.gradle.kts` を変えずに動かしたいとき（初回のリリース、失敗後の再実行など）は、Actions の画面か `gh workflow run release.yml --ref main` で手動実行する。入力はなく、`main` の最新だけが対象で、同じ検査を通る。
    - `check` ジョブ（Secrets なし）: `versionName`・`versionCode` を確認し、`vX.Y.Z` のリリース（ドラフトを含む）が既にあれば、ここで止める。
    - Required reviewers が承認すると、`release` ジョブが動く。
 3. `release` ジョブ:
@@ -48,10 +48,9 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## 失敗したとき
 
-- 一時的な失敗（ネットワークなど）: Actions の画面で、その Run を「Re-run jobs」で再実行する。手動実行（`workflow_dispatch`）は設けない。再実行は、元の `main` のコミットを、そのコミットのワークフローでビルドする。
+- 一時的な失敗（ネットワークなど）: Actions の画面で、その Run を「Re-run jobs」で再実行する。再実行は、元の `main` のコミットを、そのコミットのワークフローでビルドする。`main` の最新でやり直したいときは、手動実行する。
 - 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。ドラフトがあると、`check` ジョブが「作らない」と判断する。
-- 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR で版を上げる（0.1.0 → 0.1.1）。`app/build.gradle.kts` が変わらないと、ワークフローは起動しない。公開前なので、版を飛ばしてよい。
-- 公開したあとに問題が見つかったとき: 公開済みの版は変えず、次の版を出す。
+- 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR を `main` に入れる。版は、公開前なら上げずに、手動実行でドラフトを作り直してよい（同じ版のリリースが無いことが条件）。公開したあとは、次の版を出す。
 
 ## リリースノート
 

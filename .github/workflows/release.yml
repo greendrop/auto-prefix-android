@@ -3,10 +3,13 @@ name: Release
 # 版（versionName）を上げた変更が main に入ると、その版のタグとリリースがまだなければ、
 # 承認のあとで署名済みの APK を作り、ドラフトのプレリリースを作る。
 # タグは、ドラフトを公開するときに作られる。公開は、実機でリリースビルドを確認してから手動で行う（docs/release.md）。
+# 手動実行（workflow_dispatch）は、起動のために app/build.gradle.kts を触らなくて済むように置く。
+# 入力は取らず、main の最新だけを対象にし、同じ検査（check ジョブ）を通る。
 on:
   push:
     branches: [main]
     paths: [app/build.gradle.kts]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -17,6 +20,8 @@ concurrency:
 jobs:
   check:
     name: Check version
+    # 手動実行でも、main 以外のブランチでは動かさない
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Secrets は使わない。承認の前に、リリースが要るかどうかだけを判断する。

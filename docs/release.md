@@ -31,7 +31,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## 手順
 
-1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` と、`release-notes/vX.Y.Z.md`（リリースノート）を含める。CI が通ったら `main` にマージする。
+1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` とを含める。CI が通ったら `main` にマージする。
 2. `main` の最新にタグを付けて push する。
 
 ```sh
@@ -40,7 +40,7 @@ git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
 ```
 
 3. `release` ワークフローが起動する。Required reviewers の承認後、次を行う。
-   - タグが `main` の履歴にあり、`versionName` と一致し、リリースノートがあることを確認する。
+   - タグが `main` の履歴にあり、`versionName` と一致することを確認する。
    - 単体テスト・lint・`assembleRelease`（R8 の最適化あり）を実行し、署名する。
    - `scripts/verify-release.sh` で、署名（`apksigner`）、`uses-permission` がないこと、`allowBackup="false"` を確認する。
    - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリース（0.x は prerelease）に添付する。
@@ -51,12 +51,18 @@ git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
    - 結果は [device-compatibility.md](device-compatibility.md) に記録する（実在の番号は書かない）。
 5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。問題があれば、ドラフトとタグを削除して直す。
 
-## リリースノートの書き方
+## リリースノート
 
-- `release-notes/vX.Y.Z.md` に、日本語と English の両方で書く。
-- 見出し: 変更点・既知の問題・動作確認した端末（[device-compatibility.md](device-compatibility.md) へのリンク）。
-- 利用者に見える変更だけを書く。特定の事業者・料金・割引は書かない。番号・個人情報も書かない。
-- SHA-256 は、公開の前にドラフトの本文へ追記する。
+ワークフローが、ドラフトの本文を自動で作る。
+
+- 先頭: チェックサム（SHA-256）、動作確認した端末へのリンク、既知の問題の欄（日本語と English）。
+- 続き: 前のタグから今回のタグまでにマージした PR の一覧（GitHub の自動生成）。分類は `.github/release.yml`（ラベルで、機能・修正・文書・依存と CI・その他）。
+
+公開の前に、ドラフトの本文を読んで直す。
+
+- 「既知の問題」を書く（なければ「なし / None」）。
+- PR のタイトルは日本語のまま載る。利用者に見えない変更（CI など）は削ってよい。
+- 特定の事業者・料金・割引は書かない。番号・個人情報も書かない。
 
 ## 試しのリリース
 

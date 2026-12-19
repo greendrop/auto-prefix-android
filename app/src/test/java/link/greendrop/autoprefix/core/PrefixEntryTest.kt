@@ -63,11 +63,4 @@ class PrefixEntryListTest {
         val appended = list.upserted(PrefixEntry("c", "C", "0033", true))
         org.junit.Assert.assertEquals(listOf("a", "b", "c"), appended.map { it.id })
     }
-
-    @org.junit.Test
-    fun hasNumber_ignores_the_given_id() {
-        org.junit.Assert.assertTrue(list.hasNumber("0011"))
-        org.junit.Assert.assertFalse(list.hasNumber("0011", exceptId = "b"))
-        org.junit.Assert.assertFalse(list.hasNumber("0099"))
-    }
 }

@@ -36,9 +36,7 @@
     <string name="add_custom_hint">Enter your call service\'s prefix number here to register it</string>
     <string name="add_caller_id_title">Caller ID</string>
     <string name="add_184_name">Hide number</string>
-    <string name="add_184_description">Don\'t show your number to the recipient</string>
     <string name="add_186_name">Show number</string>
-    <string name="add_186_description">Show your number to the recipient</string>
 
     <string name="edit_title">Prefix settings</string>
     <string name="edit_back">Back</string>
@@ -59,7 +57,6 @@
     <string name="edit_error_number_too_short">Enter 3 or more digits</string>
     <string name="edit_error_number_emergency">A number starting with an emergency number (110, 118, 119) can\'t be registered</string>
     <string name="edit_error_number_mobile">A number starting with a mobile prefix (070, 080, 090) can\'t be registered</string>
-    <string name="edit_error_number_duplicate">This number is already registered</string>
 
     <string name="settings_title">App settings</string>
     <string name="settings_back">Back</string>

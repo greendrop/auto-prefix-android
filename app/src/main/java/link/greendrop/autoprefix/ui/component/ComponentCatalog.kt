@@ -152,10 +152,9 @@ private fun ComponentCatalogPreview() {
                 CallExampleCard(title = "発信される番号の例", prefix = "184", number = "090-1234-5678")
                 NavigationRow(title = "番号を自分で入力", iconRes = R.drawable.ic_edit, onClick = {})
                 ListGroup {
-                    SuggestionRow(name = "非通知", description = "相手に番号を表示しない", code = "184", onClick = {})
+                    SuggestionRow(name = "非通知", code = "184", onClick = {})
                     SuggestionRow(
                         name = "番号通知",
-                        description = "相手に番号を表示する",
                         code = "186",
                         onClick = {},
                         showDivider = false,

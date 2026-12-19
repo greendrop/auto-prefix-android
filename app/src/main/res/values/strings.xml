@@ -34,11 +34,9 @@
     <string name="add_close">閉じる</string>
     <string name="add_custom">番号を自分で入力</string>
     <string name="add_custom_hint">通話サービスの番号は、ここから自分で入力して登録します</string>
-    <string name="add_caller_id_title">番号の通知</string>
+    <string name="add_caller_id_title">発信者番号の通知</string>
     <string name="add_184_name">非通知</string>
-    <string name="add_184_description">相手に番号を表示しない</string>
     <string name="add_186_name">番号通知</string>
-    <string name="add_186_description">相手に番号を表示する</string>
 
     <string name="edit_title">プレフィックスの設定</string>
     <string name="edit_back">戻る</string>
@@ -59,7 +57,6 @@
     <string name="edit_error_number_too_short">3桁以上で入力してください</string>
     <string name="edit_error_number_emergency">緊急通報番号（110・118・119）で始まる番号は登録できません</string>
     <string name="edit_error_number_mobile">携帯電話の番号（070・080・090）で始まる番号は登録できません</string>
-    <string name="edit_error_number_duplicate">この番号はすでに登録されています</string>
 
     <string name="settings_title">アプリの設定</string>
     <string name="settings_back">戻る</string>

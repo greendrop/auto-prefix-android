@@ -36,6 +36,17 @@ jobs:
       # --continue: どれかが失敗しても残りを実行し、結果をまとめて確認できるようにする
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --continue
 
+      # 依存を含めた最終のマニフェストに uses-permission が増えていないか確認する
+      - name: Check no uses-permission
+        run: |
+          manifest=app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+          # パスが変わったときに、検査をすり抜けず失敗させる
+          test -f "$manifest"
+          if grep -n "<uses-permission" "$manifest"; then
+            echo "::error::uses-permission が追加されています（権限は追加しない方針です）"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

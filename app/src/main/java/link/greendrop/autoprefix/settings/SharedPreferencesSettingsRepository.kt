@@ -4,16 +4,20 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import java.util.UUID
+import link.greendrop.autoprefix.R
 import link.greendrop.autoprefix.core.PrefixEntry
 
 /** [SettingsRepository] の SharedPreferences 実装。 */
 class SharedPreferencesSettingsRepository(
     private val prefs: SharedPreferences,
+    /** 初めて一覧を作るときに入れる候補。名前はそのときの言語で作る。 */
+    private val presets: () -> List<PrefixEntry> = { PrefixEntry.presets() },
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : SettingsRepository {
 
     constructor(context: Context) : this(
         context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE),
+        presets = presetsIn(context.applicationContext),
     )
 
     override var prefixes: List<PrefixEntry>
@@ -48,6 +52,7 @@ class SharedPreferencesSettingsRepository(
         val list = migrateLegacySettings(
             enabled = prefs.getBoolean(LEGACY_ENABLED, false),
             prefix = prefs.getString(LEGACY_PREFIX, "").orEmpty(),
+            presets = presets(),
             newId = newId,
         )
         val wasActive = prefs.getBoolean(LEGACY_ENABLED, false) && list.any { it.enabled }
@@ -62,6 +67,14 @@ class SharedPreferencesSettingsRepository(
     }
 
     private companion object {
+        /** 保持するのは Application の Context だけにする（Activity を残さない）。 */
+        fun presetsIn(app: Context): () -> List<PrefixEntry> = {
+            PrefixEntry.presets(
+                name184 = app.getString(R.string.add_184_name),
+                name186 = app.getString(R.string.add_186_name),
+            )
+        }
+
         const val NAME = "settings"
         const val KEY_PREFIXES = "prefixes"
         const val KEY_SHOW_DIALOG = "showDialog"

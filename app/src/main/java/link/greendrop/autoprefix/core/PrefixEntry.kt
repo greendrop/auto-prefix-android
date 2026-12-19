@@ -20,10 +20,13 @@ data class PrefixEntry(
         const val ID_186 = "preset-186"
         private val PRESET_IDS = setOf(ID_184, ID_186)
 
-        /** あらかじめ入っている候補。既定ではオフ。削除・並べ替え・オン/オフは他と同じ。 */
-        fun presets(): List<PrefixEntry> = listOf(
-            PrefixEntry(ID_184, "非通知（184）", "184", enabled = false),
-            PrefixEntry(ID_186, "番号通知（186）", "186", enabled = false),
+        /**
+         * あらかじめ入っている候補。既定ではオフ。削除・並べ替え・オン/オフは他と同じ。
+         * 名前は作るときの言語で決めて渡す（`core` は文字列リソースを引けない）。
+         */
+        fun presets(name184: String = "非通知", name186: String = "番号通知"): List<PrefixEntry> = listOf(
+            PrefixEntry(ID_184, name184, "184", enabled = false),
+            PrefixEntry(ID_186, name186, "186", enabled = false),
         )
     }
 }

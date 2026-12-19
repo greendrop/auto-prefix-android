@@ -17,7 +17,7 @@
 
 1. ロール（通話リダイレクト）を設定できる / The call redirection role can be set
 2. 標準の電話アプリの発信で、選択ダイアログが出る / The dialog appears on a call from the standard phone app
-3. 選んだプレフィックスが付いて発信される / The chosen prefix is applied
+3. 選んだプレフィックスが付いて発信される。184 を選び、自分の別回線に「非通知」と表示されれば確認できる（通話サービスの明細は要らない）/ The chosen prefix is applied. Choose 184 and check that your other line shows the caller as withheld (no call-service statement needed)
 4. 「プレフィックスなし」と時間切れで、そのまま発信される / "No prefix" and timeout place the call unchanged
 
 発信のテストは、自分の別回線、または了承を得た相手に限り、短時間・最小回数で行ってください。緊急通報（110・118・119）には、確認の目的でも発信しないでください。 / Test only with your own other line or with consent, briefly and minimally. Never call emergency numbers.
@@ -26,6 +26,6 @@
 
 | 機種 / Device | Android（API） | 電話アプリ / Phone app | アプリのバージョン / App version | 結果 / Result | 備考 / Notes |
 | --- | --- | --- | --- | --- | --- |
-| Google Pixel 9 Pro | 17（API 37） | 標準 / Google Phone | 開発版 / development build | ⚠️ | 開発者の端末。選択ダイアログとロール、判定を確認。通話サービスの明細での確認は未完了 / Developer's device. Dialog, role and decisions verified; not yet confirmed against a call-service statement |
+| Google Pixel 9 Pro | 17（API 37） | 標準 / Google Phone | 開発版 / development build | ⚠️ | 開発者の端末。ロール、選択ダイアログ、判定を確認 / Developer's device. Role, dialog and decisions verified |
 | エミュレータ / Emulator | 10（API 29）・14（API 34） | 標準 | 開発版 | ⚠️ | ロール取得と判定のみ。API 29・34 では、3 引数の `onPlaceCall` が呼ばれる / Role and decisions only |
 | エミュレータ / Emulator | 16（API 36.1） | 標準 | 開発版 | ⚠️ | 4 引数の `onPlaceCall` が呼ばれる。起動直後の最初の発信が失敗することがある / First call after launch may fail |

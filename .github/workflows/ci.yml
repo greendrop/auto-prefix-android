@@ -36,6 +36,10 @@ jobs:
       # --continue: どれかが失敗しても残りを実行し、結果をまとめて確認できるようにする
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --continue
 
+      # versionName と versionCode の整合（release.yml でも同じ検査をする。main にマージしたあとで失敗させない）
+      - name: Check version
+        run: scripts/check-version.sh
+
       # 依存を含めた最終のマニフェストに uses-permission が増えていないか確認する
       - name: Check no uses-permission
         run: |

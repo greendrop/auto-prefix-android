@@ -1,0 +1,13 @@
+# GitHub Releases の自動生成のリリースノート（gh release create --generate-notes）の設定
+changelog:
+  categories:
+    - title: 機能 / Features
+      labels: [enhancement]
+    - title: 修正 / Fixes
+      labels: [bug]
+    - title: 文書 / Documentation
+      labels: [documentation]
+    - title: 依存・CI / Dependencies and CI
+      labels: [dependencies, github-actions, mise, gradle]
+    - title: その他 / Other
+      labels: ["*"]

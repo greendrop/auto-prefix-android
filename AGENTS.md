@@ -84,7 +84,7 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 ## ライセンスと AI エージェントの利用
 
 - ライセンスは Apache-2.0。依存ライブラリは、Apache-2.0 と矛盾しないものだけを使う。
-- 最初のリリースは 0.1.0。署名は手元で行う。
+- 最初のリリースは 0.1.0。署名とドラフトの作成は、版を上げた変更が `main` に入ったときに動く `release.yml` で行う（署名鍵は `release` Environment の Secrets）。
 - README などの文書は、日本語と English で書く。
 - 依存を足したら、AboutLibraries の出力でライセンスを確認する。Apache-2.0 と矛盾するものは入れない。
 - ほかの AI エージェントも使ってよい。使い始める前に、次を規約で確認し、結論を PR か Issue に残す。条件を満たさないツールで書いたコードは、リポジトリに入れない。
@@ -99,6 +99,6 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 
 - 正規表現、SIM ごとの設定、事業者のプリセットと通話サービスの推奨（特定の事業者・料金・割引を、アプリにも文書にも書かない）。
 - 「番号の先頭の0を取る」、通話履歴の読み取りと書き換え、設定のインポート/エクスポート。
-- Google Play・F-Droid への公開、GitHub Sponsors、署名鍵を CI に置くリリースの完全な自動化（今は扱わない）。
+- Google Play・F-Droid への公開、GitHub Sponsors（今は扱わない）。
 - Compatibility 層（必要になるまで作らない）。
 - 行動規範と Discussions（運営の負担を増やさない）。

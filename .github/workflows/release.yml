@@ -1,0 +1,134 @@
+name: Release
+
+# 版（versionName）を上げた変更が main に入ると、その版のタグとリリースがまだなければ、
+# 承認のあとで署名済みの APK を作り、ドラフトのプレリリースを作る。
+# タグは、ドラフトを公開するときに作られる。公開は、実機でリリースビルドを確認してから手動で行う（docs/release.md）。
+# 手動実行（workflow_dispatch）は、起動のために app/build.gradle.kts を触らなくて済むように置く。
+# 入力は取らず、main の最新だけを対象にし、同じ検査（check ジョブ）を通る。
+on:
+  push:
+    branches: [main]
+    paths: [app/build.gradle.kts]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check version
+    # 手動実行でも、main 以外のブランチでは動かさない
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Secrets は使わない。承認の前に、リリースが要るかどうかだけを判断する。
+    # ドラフトのリリースを見るために、contents: write が要る。
+    permissions:
+      contents: write
+    outputs:
+      needed: ${{ steps.version.outputs.needed }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(scripts/check-version.sh)"
+          # 公開済みのリリースと、ドラフトのリリースを、一覧から直接探す（ドラフトの tag_name は、公開時に作るタグの名前）
+          # 一覧を取れないときは、「ない」と扱わずに止める
+          if ! found="$(TAG_NAME="v$version" gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+              --jq '.[] | select(.tag_name == env.TAG_NAME) | .id')"; then
+            echo "::error::リリースの一覧を取得できません"
+            exit 1
+          fi
+          if [ -n "$found" ]; then
+            echo "v$version のリリース（ドラフトを含む）は既にあります。作りません。"
+            needed=false
+          else
+            needed=true
+          fi
+          {
+            echo "version=$version"
+            echo "needed=$needed"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Build and draft release
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 署名鍵は Environment の Secrets に置く。承認者の承認を待ってから実行する。
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # gradle/gradle-daemon-jvm.properties の toolchainVersion と合わせる
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # 署名鍵を扱うので、キャッシュは使わない（キャッシュの汚染を避ける）
+          cache-disabled: true
+
+      - name: Test and lint
+        run: ./gradlew testDebugUnitTest lintDebug --console=plain
+
+      # 署名の Secrets は、この 1 ステップだけに渡す
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AUTOPREFIX_KEYSTORE_BASE64 }}
+          AUTOPREFIX_KEYSTORE_PASSWORD: ${{ secrets.AUTOPREFIX_KEYSTORE_PASSWORD }}
+          AUTOPREFIX_KEY_ALIAS: ${{ secrets.AUTOPREFIX_KEY_ALIAS }}
+          AUTOPREFIX_KEY_PASSWORD: ${{ secrets.AUTOPREFIX_KEY_PASSWORD }}
+        run: |
+          export AUTOPREFIX_KEYSTORE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$AUTOPREFIX_KEYSTORE"
+          ./gradlew assembleRelease --console=plain
+          rm -f "$AUTOPREFIX_KEYSTORE"
+
+      - name: Verify APK
+        run: scripts/verify-release.sh app/build/outputs/apk/release/app-release.apk
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/autoprefix-$VERSION.apk"
+          (cd dist && sha256sum "autoprefix-$VERSION.apk" > "autoprefix-$VERSION.apk.sha256")
+          # 本文: 固定の案内（日本語・English）+ マージした PR からの自動生成
+          {
+            echo "## チェックサム / Checksum"
+            echo
+            echo '```'
+            cat "dist/autoprefix-$VERSION.apk.sha256"
+            echo '```'
+            echo
+            echo "動作確認した端末 / Tested devices: [docs/device-compatibility.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/device-compatibility.md)"
+            echo
+            echo "既知の問題 / Known issues: （公開の前に、ドラフトで追記する / add in the draft before publishing）"
+            echo
+          } > dist/notes.md
+          prerelease=""
+          case "$VERSION" in 0.*) prerelease="--prerelease" ;; esac
+          # タグは作らない（ドラフトを公開するときに、--target のコミットに作られる）
+          gh release create "v$VERSION" "dist/autoprefix-$VERSION.apk" "dist/autoprefix-$VERSION.apk.sha256" \
+            --draft --target "$GITHUB_SHA" $prerelease --title "v$VERSION" --notes-file dist/notes.md --generate-notes

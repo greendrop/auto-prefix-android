@@ -27,5 +27,6 @@
 | 機種 / Device | Android（API） | 電話アプリ / Phone app | アプリのバージョン / App version | 結果 / Result | 備考 / Notes |
 | --- | --- | --- | --- | --- | --- |
 | Google Pixel 9 Pro | 17（API 37） | 標準 / Google Phone | 開発版 / development build | ✅ | 開発者の端末。ロール、選択ダイアログ、184 の非通知を確認 / Developer's device. Role, dialog and 184 (caller ID withheld) verified |
+| Google Pixel 9 Pro | 17（API 37） | 標準 / Google Phone | 0.1.0（リリースビルド、R8 あり）/ 0.1.0 (release build, R8 enabled) | ✅ | 開発者の端末。署名済みの APK を入れ、ロール、選択ダイアログ、184 の非通知、「プレフィックスなし」、時間切れ、診断、言語の切り替えを確認。画面の崩れなし / Developer's device. Signed APK. Role, dialog, 184 (caller ID withheld), "no prefix", timeout, diagnostics and language switching verified; no layout issues |
 | エミュレータ / Emulator | 10（API 29）・14（API 34） | 標準 | 開発版 | ⚠️ | ロール取得と判定のみ。API 29・34 では、3 引数の `onPlaceCall` が呼ばれる / Role and decisions only |
 | エミュレータ / Emulator | 16（API 36.1） | 標準 | 開発版 | ⚠️ | 4 引数の `onPlaceCall` が呼ばれる。起動直後の最初の発信が失敗することがある / First call after launch may fail |

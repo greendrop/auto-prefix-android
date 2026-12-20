@@ -14,14 +14,29 @@ android {
         applicationId = "link.greendrop.autoprefix"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode = major * 10000 + minor * 100 + patch（0.1.0 → 100）。docs/release.md を参照。
+        versionCode = 100
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // 署名鍵は Git に置かない。環境変数が揃っているときだけ、リリースに署名する（docs/release.md）。
+    val releaseKeystore = System.getenv("AUTOPREFIX_KEYSTORE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("AUTOPREFIX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AUTOPREFIX_KEY_ALIAS")
+                keyPassword = System.getenv("AUTOPREFIX_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

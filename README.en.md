@@ -5,6 +5,10 @@
 An Android app that adds a call-service prefix (digits placed before the phone number) to calls placed from the standard phone app. On each call it shows a dialog, and you tap the prefix to use.
 
 > **Status: pre-release (preparing 0.1.0).** It has mainly been verified on the developer's own device. It is not guaranteed to work on other devices (see [Verified devices](docs/device-compatibility.md)). The app is designed for Japanese phone numbers.
+>
+> **Not verified:** I have not checked a call-service statement to confirm that the carrier handled the added prefix as intended. I have verified that the app rewrites the number and places the call.
+>
+> **Not verified:** I have not done long-term daily use (4 weeks). Behavior after an OS update, and with non-standard calling accounts (SIP, VoIP, etc.), is also unverified.
 
 ## What it does
 

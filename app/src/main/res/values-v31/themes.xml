@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Android 12 以降のシステムスプラッシュ。背景は launch_background（ライト/ダーク）、アイコンはアプリアイコン。 -->
+    <style name="Theme.AutoPrefix" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/launch_icon_background</item>
+    </style>
+</resources>

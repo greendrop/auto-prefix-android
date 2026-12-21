@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.AutoPrefix" parent="Theme.AppCompat.Light.NoActionBar" />
+    <style name="Theme.AutoPrefix" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+    </style>
 
     <!-- 発信時の選択画面。電話アプリの上にダイアログだけを出す。外側のタップでは閉じない。 -->
     <style name="Theme.AutoPrefix.Picker" parent="Theme.AppCompat.Light.Dialog">

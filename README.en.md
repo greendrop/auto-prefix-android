@@ -4,8 +4,6 @@
 
 An Android app that adds a call-service prefix (digits placed before the phone number) to calls placed from the standard phone app. On each call it shows a dialog, and you tap the prefix to use.
 
-> **Status: pre-release (preparing 0.1.0).** It has mainly been verified on the developer's own device. It is not guaranteed to work on other devices (see [Verified devices](docs/device-compatibility.md)). The app is designed for Japanese phone numbers.
-
 ## What it does
 
 - When you dial a number in the standard phone app, AutoPrefix shows a "Choose a prefix" dialog on top of the phone app.
@@ -71,7 +69,7 @@ See [docs/privacy.md](docs/privacy.md) for details.
 
 - There is no warranty (see [LICENSE](LICENSE)). Call charges are your own responsibility. Check each call service's terms to see whether a prefix qualifies for any discount. This app is not affiliated with any call service.
 - The app never adds a prefix to emergency numbers (110, 118, 119). Do not call emergency numbers to test it.
-- It may not work on some devices or phone apps.
+- It may not work on some devices or phone apps. Verification has mainly been done on the developer's own device (see [Verified devices](docs/device-compatibility.md)).
 
 ## Building
 

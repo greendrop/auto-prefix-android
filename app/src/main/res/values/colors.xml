@@ -7,4 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 起動時の背景。docs/design-system/tokens.json の bg-page（ライト）と primary（アイコン背景）。 -->
+    <color name="launch_background">#FFF4F7F7</color>
+    <color name="launch_icon_background">#FF0F766E</color>
 </resources>

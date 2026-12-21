@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- docs/design-system/tokens.json の bg-page（ダーク）。アイコン背景は primary（ライト）のまま。 -->
+    <color name="launch_background">#FF101515</color>
+</resources>

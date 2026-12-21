@@ -69,7 +69,7 @@ See [docs/privacy.md](docs/privacy.md) for details.
 
 - There is no warranty (see [LICENSE](LICENSE)). Call charges are your own responsibility. Check each call service's terms to see whether a prefix qualifies for any discount. This app is not affiliated with any call service.
 - The app never adds a prefix to emergency numbers (110, 118, 119). Do not call emergency numbers to test it.
-- It may not work on some devices or phone apps. Verification has mainly been done on the developer's own device (see [Verified devices](docs/device-compatibility.md)).
+- It may not work on some devices or phone apps. Devices where it has been verified are listed in [Verified devices](docs/device-compatibility.md) for reference.
 
 ## Building
 

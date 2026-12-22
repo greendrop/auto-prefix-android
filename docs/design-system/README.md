@@ -51,6 +51,15 @@
 - **DialogOption**：発信時の選択ダイアログと、その候補の行。
 - **NoticeCard**：設定が終わっていないときの案内カード。
 - **Button**：塗り・枠線・テキスト・削除の 4 種類と、アイコンボタン。
+- **ScreenTopBar**：下の階層の画面の上端（戻る・閉じるとタイトル）。
+- **TextField**：ラベル付きの入力欄。補足とエラーの文言を下に出す。
+- **CallExampleCard**：「発信される番号の例」のカード。
+- **NavigationRow**：次の画面へ進む行。単独のカードと、候補の行（`SuggestionRow`）。
+- **SettingsRow**：設定の行。右端は「›」・外部リンク・チェック・値の 4 種類。
+- **SegmentedRow**：3 つほどの選択肢を横に並べて 1 つ選ぶ行（テーマの切り替え）。
+- **SwitchCard**：名前と説明とスイッチの白いカード（判定の記録のオン／オフ）。
+- **DiagnosticLogRow**：診断の記録 1 件と、結果の印（`LogChip`）。
+- **EmptyStateCard**：中身がないときの表示。
 
 Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/` にある。画面ではこれらを組み合わせ、同じ見た目を画面の中で作り直さない。各ファイルの `@Preview` で、ライトとダークの見本を確認できる。全部の部品をまとめて見るときは `ComponentCatalog.kt`、トークンの一覧は `ui/theme/DesignSystemCatalog.kt` を開く。
 
@@ -64,8 +73,17 @@ Compose の実装は `app/src/main/java/link/greendrop/autoprefix/ui/component/`
 | DialogOption | `DialogOption`・`DialogNoPrefixOption` |
 | NoticeCard | `NoticeCard` |
 | Button | `PrimaryButton`・`SecondaryButton`・`TertiaryButton`・`DestructiveButton`・`AutoPrefixIconButton` |
+| ScreenTopBar | `ScreenTopBar` |
+| TextField | `AutoPrefixTextField` |
+| CallExampleCard | `CallExampleCard` |
+| NavigationRow | `NavigationRow`・`SuggestionRow` |
+| SettingsRow | `SettingsRow`（`SettingsTrailing`） |
+| SegmentedRow | `SegmentedRow` |
+| SwitchCard | `SwitchCard` |
+| DiagnosticLogRow | `DiagnosticLogRow`・`LogChip`（`LogChipTone`） |
+| EmptyStateCard | `EmptyStateCard` |
 
-アイコンは `res/drawable` の `ic_add`・`ic_drag_handle`・`ic_phone_line`・`ic_warning`・`ic_settings`・`ic_arrow_back`・`ic_close`（`docs/design-system/assets/Icons/` の SVG から変換）。
+アイコンは `res/drawable` の `ic_*`（`docs/design-system/assets/Icons/` の SVG と対応）。名前が違うのは `phone` → `ic_phone_line`、`timer` → `ic_clock` の 2 つ。`search` は今の画面では使っていないので、`res/drawable` にはない。初回案内のアプリタイルのマークは `ic_app_mark`（AppIcon から作成）。
 
 ## 部品の決まり
 

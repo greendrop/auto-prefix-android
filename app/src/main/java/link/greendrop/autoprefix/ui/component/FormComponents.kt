@@ -45,7 +45,7 @@ import link.greendrop.autoprefix.ui.theme.AutoPrefixType
  * 追加・編集の画面で使う部品。入力欄、上端のバー、一覧の外に出す行、番号の例。
  */
 
-/** 下の階層の画面の上端。左にアイコンボタン（戻る・閉じる）、右にタイトル。 */
+/** 下の階層の画面の上端（docs/design-system/components/ScreenTopBar.md）。左にアイコンボタン（戻る・閉じる）、右にタイトル。 */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -70,7 +70,7 @@ fun ScreenTopBar(
 }
 
 /**
- * ラベル付きの入力欄。フォーカス中は primary の太い枠、[error] があるときは error の枠にして文言を出す。
+ * ラベル付きの入力欄（docs/design-system/components/TextField.md）。フォーカス中は primary の太い枠、[error] があるときは error の枠にして文言を出す。
  * [error] がなければ [supporting] を ink-muted で出す。
  */
 @Composable
@@ -130,7 +130,7 @@ fun AutoPrefixTextField(
     }
 }
 
-/** 一覧の外に置く、タップすると次の画面へ進む行（点線の丸いアイコン、右に矢印）。 */
+/** 一覧の外に置く、タップすると次の画面へ進む行（点線の丸いアイコン、右に矢印）。docs/design-system/components/NavigationRow.md を参照。 */
 @Composable
 fun NavigationRow(title: String, iconRes: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = AutoPrefixTheme.colors
@@ -170,7 +170,7 @@ fun NavigationRow(title: String, iconRes: Int, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** 候補の行。番号のバッジと名前を左に、「›」を右に出す。[ListGroup] の中に置く。 */
+/** 候補の行（docs/design-system/components/NavigationRow.md）。番号のバッジと名前を左に、「›」を右に出す。[ListGroup] の中に置く。 */
 @Composable
 fun SuggestionRow(
     name: String,
@@ -203,7 +203,7 @@ fun SuggestionRow(
     }
 }
 
-/** 「発信される番号の例」。プレフィックスを強調して、元の番号の前に付けた形を見せる。 */
+/** 「発信される番号の例」（docs/design-system/components/CallExampleCard.md）。プレフィックスを強調して、元の番号の前に付けた形を見せる。 */
 @Composable
 fun CallExampleCard(title: String, prefix: String, number: String, modifier: Modifier = Modifier) {
     val colors = AutoPrefixTheme.colors

@@ -58,7 +58,7 @@ sealed interface SettingsTrailing {
 }
 
 /**
- * [ListGroup] の中に置く設定の行。[onClick] が null のときは、タップできない行になる。
+ * [ListGroup] の中に置く設定の行（docs/design-system/components/SettingsRow.md）。[onClick] が null のときは、タップできない行になる。
  *
  * @param subtitle 名前の下の説明や現在の値。
  * @param leadingIconRes 左のアイコン。
@@ -126,7 +126,7 @@ private fun TrailingIcon(iconRes: Int) {
 }
 
 /**
- * 名前とアイコンの下に、3 つほどの選択肢を横に並べて 1 つ選ぶ行。
+ * 名前とアイコンの下に、3 つほどの選択肢を横に並べて 1 つ選ぶ行（docs/design-system/components/SegmentedRow.md）。
  * 選んでいる項目は `primary-container` の面にする。
  */
 @Composable
@@ -187,7 +187,7 @@ fun SegmentedRow(
     }
 }
 
-/** 名前と説明を左に、スイッチを右に置いた白いカード。カード全体がスイッチとして働く。 */
+/** 名前と説明を左に、スイッチを右に置いた白いカード（docs/design-system/components/SwitchCard.md）。カード全体がスイッチとして働く。 */
 @Composable
 fun SwitchCard(
     title: String,
@@ -247,7 +247,7 @@ fun LogChip(text: String, tone: LogChipTone, modifier: Modifier = Modifier) {
 }
 
 /**
- * 診断の記録 1 件。上に日時と伏せた番号と結果の印、下に理由と応答時間。
+ * 診断の記録 1 件（docs/design-system/components/DiagnosticLogRow.md）。上に日時と伏せた番号と結果の印、下に理由と応答時間。
  *
  * @param slowLabel 応答が遅かったときの印。遅くなければ null。
  */
@@ -283,7 +283,7 @@ fun DiagnosticLogRow(
     }
 }
 
-/** 中身がないときの表示。白いカードに、アイコン・見出し・補足を中央に置く。 */
+/** 中身がないときの表示（docs/design-system/components/EmptyStateCard.md）。白いカードに、アイコン・見出し・補足を中央に置く。 */
 @Composable
 fun EmptyStateCard(title: String, iconRes: Int, modifier: Modifier = Modifier, description: String? = null) {
     val colors = AutoPrefixTheme.colors

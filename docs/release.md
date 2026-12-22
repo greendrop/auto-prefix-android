@@ -1,10 +1,10 @@
 # リリース手順
 
-版（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、その版のタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのプレリリースを作る。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
+版（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、その版のタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
 
 ## 版の付け方
 
-- `versionName` は `MAJOR.MINOR.PATCH`（最初は `0.1.0`）。0.x はプレリリース。
+- `versionName` は `MAJOR.MINOR.PATCH`（最初は `0.1.0`）。0.x も正式なリリースにする（`v0.1.0` だけはプレリリース）。
 - `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`（0.1.0 → 100、0.2.3 → 203、1.0.0 → 10000）。必ず前の版より大きくする。
 - 版は `app/build.gradle.kts` の `defaultConfig` で更新する。`scripts/check-version.sh` が、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する。CI（`ci.yml`）の PR で同じ検査をするので、`main` にマージしたあとの `release` ワークフローでは失敗しない。
 
@@ -38,13 +38,13 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 3. `release` ジョブ:
    - 単体テスト・lint・`assembleRelease`（R8 の最適化あり）を実行し、署名する。
    - `scripts/verify-release.sh` で、署名（`apksigner`）、`uses-permission` がないこと、`allowBackup="false"` を確認する。
-   - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリース（0.x は prerelease）に添付する。
+   - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリースに添付する。
 4. ドラフトの APK を実機にインストールして確認する。日常利用の版の確認とは別に行う。
    - ロールの取得、プレフィックスの付与、発信時の選択ダイアログ、診断、言語の切り替え。
    - `CallRedirectionService` とダイアログの Activity が、最適化で壊れていないこと。
    - 実発信は、自分の別回線か了承を得た相手に、短時間・最小回数で行う。緊急通報番号（110・118・119）には発信しない。
    - 結果は [device-compatibility.md](device-compatibility.md) に記録する（実在の番号は書かない）。
-5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。タグは、このときに、ビルドしたコミットへ作られる。問題があれば、ドラフトを削除して直す（「失敗したとき」）。
+5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。タグは、このときに、ビルドしたコミットへ作られる。公開したら、「Latest」になっていることを確認する。問題があれば、ドラフトを削除して直す（「失敗したとき」）。
 
 ## 失敗したとき
 
@@ -67,4 +67,4 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## 試しのリリース
 
-公開の前に、非公開のリポジトリでプレリリースを 1 回作り、上の手順どおりに署名済みの APK を実機へインストールできることを確認する。
+公開の前に、非公開のリポジトリで試しのリリースを 1 回作り、上の手順どおりに署名済みの APK を実機へインストールできることを確認する。

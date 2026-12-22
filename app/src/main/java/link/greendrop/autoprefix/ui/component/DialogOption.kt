@@ -20,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -107,8 +107,9 @@ fun DialogNoPrefixOption(
                             width = DashWidth.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
                         )
-                        val r = 6.dp.toPx()
-                        drawRoundRect(dashColor, cornerRadius = CornerRadius(r, r), style = stroke)
+                        // 番号のバッジ（PrefixBadge）と同じ角丸にする。
+                        val outline = AutoPrefixRadius.sm.createOutline(size, layoutDirection, this)
+                        drawOutline(outline, color = dashColor, style = stroke)
                     },
                 contentAlignment = Alignment.Center,
             ) {

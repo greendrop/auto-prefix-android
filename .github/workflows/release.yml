@@ -1,7 +1,7 @@
 name: Release
 
 # 版（versionName）を上げた変更が main に入ると、その版のタグとリリースがまだなければ、
-# 承認のあとで署名済みの APK を作り、ドラフトのプレリリースを作る。
+# 承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。
 # タグは、ドラフトを公開するときに作られる。公開は、実機でリリースビルドを確認してから手動で行う（docs/release.md）。
 # 手動実行（workflow_dispatch）は、起動のために app/build.gradle.kts を触らなくて済むように置く。
 # 入力は取らず、main の最新だけを対象にし、同じ検査（check ジョブ）を通る。
@@ -127,8 +127,6 @@ jobs:
             echo "既知の問題 / Known issues: （公開の前に、ドラフトで追記する / add in the draft before publishing）"
             echo
           } > dist/notes.md
-          prerelease=""
-          case "$VERSION" in 0.*) prerelease="--prerelease" ;; esac
           # タグは作らない（ドラフトを公開するときに、--target のコミットに作られる）
           gh release create "v$VERSION" "dist/autoprefix-$VERSION.apk" "dist/autoprefix-$VERSION.apk.sha256" \
-            --draft --target "$GITHUB_SHA" $prerelease --title "v$VERSION" --notes-file dist/notes.md --generate-notes
+            --draft --target "$GITHUB_SHA" --title "v$VERSION" --notes-file dist/notes.md --generate-notes

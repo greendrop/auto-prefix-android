@@ -5,3 +5,4 @@
 - 線の太さ：多くは 2。ヘッダーの `settings`・`language`・`theme` は 1.8、空の状態の `log-empty` は 1.6。
 - 大きさ：ヘッダーのアイコンは 22、行の中は 20、ボタンの中は 18。
 - Android では Vector Drawable に変換し、色は `tint` で付ける。
+- `check` は言語の選択画面で選んでいる行の印（`primary`・20）。`res/drawable` の `ic_check` と同じ形。

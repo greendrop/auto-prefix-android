@@ -15,8 +15,8 @@ android {
         minSdk = 29
         targetSdk = 37
         // versionCode = major * 10000 + minor * 100 + patch（0.1.0 → 100）。docs/release.md を参照。
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 101
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

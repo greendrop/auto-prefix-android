@@ -39,11 +39,14 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
    - 単体テスト・lint・`assembleRelease`（R8 の最適化あり）を実行し、署名する。
    - `scripts/verify-release.sh` で、署名（`apksigner`）、`uses-permission` がないこと、`allowBackup="false"` を確認する。
    - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリースに添付する。
-4. ドラフトの APK を実機にインストールして確認する。日常利用の版の確認とは別に行う。
-   - ロールの取得、プレフィックスの付与、発信時の選択ダイアログ、診断、言語の切り替え。
-   - `CallRedirectionService` とダイアログの Activity が、最適化で壊れていないこと。
+4. ドラフトの APK を実機にインストールして確認する。日常利用の版の確認とは別に行う。CI は、署名した APK が実機で起動することを確かめないためである。
+   - 簡易の確認（毎回）: 前の版に上書きインストールして起動する。自分の別回線に発信し、選択ダイアログが出たらキャンセルする。
+   - 全項目の確認: 前のリリースから、発信の処理・判定・ダイアログ、`AndroidManifest.xml` の宣言、ビルド設定（R8 と `app/src/main/keepRules/` のルールなど）、`targetSdk`、依存ライブラリのどれかを変えたときに行う。
+     - ロールの取得、プレフィックスの付与、発信時の選択ダイアログ、「プレフィックスなし」、時間切れ、診断、言語の切り替え。
+     - `CallRedirectionService` とダイアログの Activity が、最適化で壊れていないこと。
+   - 直した不具合があれば、直っていることも確認する。
    - 実発信は、自分の別回線か了承を得た相手に、短時間・最小回数で行う。緊急通報番号（110・118・119）には発信しない。
-   - 結果は [device-compatibility.md](device-compatibility.md) に記録する（実在の番号は書かない）。
+   - [device-compatibility.md](device-compatibility.md) は、版ごとには更新しない。機種や Android のバージョンが増えたとき、結果が変わったときに直す（実在の番号は書かない）。
 5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。タグは、このときに、ビルドしたコミットへ作られる。公開したら、「Latest」になっていることを確認する。問題があれば、ドラフトを削除して直す（「失敗したとき」）。
 
 ## 失敗したとき
@@ -59,7 +62,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - 先頭: チェックサム（SHA-256）、動作確認した端末へのリンク、既知の問題の欄（日本語と English）。
 - 続き: 前のタグから今回のコミットまでにマージした PR の一覧（GitHub の自動生成）。分類は `.github/release.yml`（ラベルで、機能・修正・文書・依存と CI・その他）。
 
-公開の前に、ドラフトの本文を読んで直す。端末へのリンクは、`main` の `docs/device-compatibility.md` を指す。実機の確認の結果は、公開の前後どちらでも記録できる。自動生成には PR のタイトルとユーザー名が載る。
+公開の前に、ドラフトの本文を読んで直す。端末へのリンクは、`main` の `docs/device-compatibility.md` を指す。自動生成には PR のタイトルとユーザー名が載る。
 
 - 「既知の問題」を書く（なければ「なし / None」）。
 - PR のタイトルは日本語のまま載る。利用者に見えない変更（CI など）は削ってよい。

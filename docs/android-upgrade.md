@@ -28,6 +28,7 @@ avdmanager create avd -n AutoPrefix_beta -d pixel_9_pro \
 emulator -avd AutoPrefix_beta
 ```
 
+- コマンドのイメージ名は Apple シリコンの Mac の例（`arm64-v8a`）である。x86_64 のホストでは、`x86_64` のイメージに読み替える。
 - イメージ名は版ごとに変わる。一覧から選ぶ。Google Play 版は、Google の電話アプリと TalkBack が入っている。preview のライセンスの承諾を求められることがある。
 - 起動したら、ビルドの番号を控える（`adb shell getprop ro.build.id`）。beta の間は、`ro.build.version.sdk` が前の版のままのことがある。
 
@@ -74,7 +75,7 @@ adb shell settings delete secure enabled_accessibility_services
 adb shell settings put secure accessibility_enabled 0
 ```
 
-R8 を有効にしたビルドは、`./gradlew assembleRelease` の APK に、手元のデバッグ鍵で署名して入れる（`apksigner` は `$ANDROID_HOME/build-tools/<版>/`）。
+R8 を有効にしたビルドは、`./gradlew assembleRelease` の APK に、手元のデバッグ鍵で署名して入れる（`apksigner` は `$ANDROID_HOME/build-tools/<版>/`）。下の APK の名前は、環境変数 `AUTOPREFIX_KEYSTORE` を設定していないときのものである（[release.md](release.md) の「署名鍵」）。
 
 ```sh
 apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android \

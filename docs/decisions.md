@@ -49,7 +49,7 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 
 ## Phase 5 の方針（G1〜G9、2026-12-23）
 
-目標は、公開したリポジトリを少ない負担で保守できる状態にすること。そのうえで、Google Play で配るかどうかを調べて決める。
+目標は、公開したリポジトリを少ない負担で保守できる状態にすること。そのうえで、Google Play で配るかどうかを調べて決める（調べた結果、G1 で「公開する」に決めた）。
 
 | # | 論点 | 決定 |
 | --- | --- | --- |
@@ -81,12 +81,14 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 | 通話リダイレクト（[機密情報にアクセスする権限と API](https://support.google.com/googleplay/android-developer/answer/9888170?hl=en)、[SMS・通話履歴の権限](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)） | `ROLE_CALL_REDIRECTION`・`CallRedirectionService` の宣言の要件は、記載がない。SMS・通話履歴の権限は宣言していない。記載がないことは、審査で指摘されないことを保証しない |
 | Data safety（[データ セーフティ](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)） | データを収集しないアプリも、フォームの回答とプライバシーポリシーの URL が必要 |
 | プライバシーポリシー（[ユーザーデータ ポリシー](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)） | Play Console の欄にリンクを、アプリ内にリンクか本文を置く |
+| 提出の形式（[Android App Bundles](https://developer.android.com/guide/app-bundle?hl=en)） | 2021 年 8 月から、新規のアプリは Android App Bundle（.aab）で公開する必要がある。現在の `release.yml` が作るのは APK だけ |
 | 対象 API レベル（[要件](https://developer.android.com/google/play/requirements/target-sdk?hl=en)） | 2026-08-31 から、新規と更新は API 36 以上。現在の `targetSdk` 37 は満たしている |
 
 公開の準備（残り）:
 
 - Play Console で、アカウントの種類と作成日を確認する。12 人テストの対象だった場合は、集められるかを見積もる。
 - 署名鍵を Play App Signing に登録し、アップロード鍵を別に作る。
+- `bundleRelease` で .aab を作り、アップロード鍵で署名する手順を用意する（GitHub Releases の APK は今のまま）。
 - プライバシーポリシーの公開 URL を決め、アプリの設定画面にリンクを出す（`ExternalLinks.PRIVACY`）。
 - Data safety・対象年齢などに回答し、ストアの掲載（日本語・English の説明、スクリーンショット、アイコン）を用意する。特定の事業者・料金・割引は書かない（D20）。
-- [release.md](release.md) に Play への提出手順を足し、公開したら README のインストール方法を直す。
+- [release.md](release.md) に .aab の作成と Play への提出手順を足し、公開したら README のインストール方法を直す。

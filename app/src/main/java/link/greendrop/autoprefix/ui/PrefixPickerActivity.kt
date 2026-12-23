@@ -1,7 +1,6 @@
 package link.greendrop.autoprefix.ui
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -87,22 +86,15 @@ class PrefixPickerActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * 選択待ちのまま電話アプリの通話画面に隠されたら（起動の順番で逆になることがある）、前に出し直す。
-     * 時間切れで [PendingSelection] が応答したあとは、閉じられるので何もしない。
-     */
+    /** 見えているかを保留に伝える。隠れたら、発信サービスが前に出し直す。 */
+    override fun onStart() {
+        super.onStart()
+        pending?.visible = true
+    }
+
     override fun onStop() {
+        pending?.visible = false
         super.onStop()
-        val p = pending ?: return
-        if (isFinishing || p.done) return
-        window.decorView.postDelayed({
-            if (!p.done && !isFinishing) {
-                startActivity(
-                    Intent(this, PrefixPickerActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }, REFRONT_DELAY_MS)
     }
 
     override fun onDestroy() {
@@ -198,5 +190,3 @@ private fun rememberFillProgress(pending: PendingSelection): () -> Float {
 /** 端末のアニメーションの倍率が 0（「アニメーションを削除」）か。 */
 private fun isReduceMotion(resolver: ContentResolver): Boolean =
     Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-
-private const val REFRONT_DELAY_MS = 300L

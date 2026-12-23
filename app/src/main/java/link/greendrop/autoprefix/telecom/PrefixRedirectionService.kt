@@ -146,11 +146,14 @@ class PrefixRedirectionService : CallRedirectionService() {
         }
         ownPending = pending
         PendingSelections.set(pending)
+        val picker = Intent(this, PrefixPickerActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
         try {
-            startActivity(
-                Intent(this, PrefixPickerActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS),
-            )
+            startActivity(picker)
+            // 通話画面に隠れたら出し直す。出し直せなくても、時間切れで無変更にする。
+            pending.keepInFront {
+                safely { startActivity(Intent(picker).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
+            }
         } catch (e: Exception) {
             pending.resolve(Selection.Failed(e))
         }

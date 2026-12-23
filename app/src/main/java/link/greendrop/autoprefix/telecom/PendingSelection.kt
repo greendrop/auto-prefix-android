@@ -39,6 +39,11 @@ class PendingSelection(
 ) {
     private var cancelTimer: (() -> Unit)? = null
     private var onClose: (() -> Unit)? = null
+    private var cancelFrontCheck: (() -> Unit)? = null
+
+    /** 選択画面が見えている（`onStart` から `onStop` まで）。 */
+    @Volatile
+    var visible: Boolean = false
 
     @Volatile
     var done: Boolean = false
@@ -70,13 +75,29 @@ class PendingSelection(
         synchronized(this) { onClose = null }
     }
 
+    /**
+     * 選択待ちの間、[FRONT_CHECK_MS] ごとに、選択画面が見えていなければ [bringToFront] を呼ぶ。
+     *
+     * 起動の順番が逆になると、電話アプリの通話画面に隠される。画面が作られる前に隠れると、
+     * 画面の側では気づけない（`onCreate` も `onStop` も呼ばれない）ため、保留の側で確認する。
+     */
+    fun keepInFront(bringToFront: () -> Unit) {
+        if (done) return
+        cancelFrontCheck = timer.schedule(FRONT_CHECK_MS) {
+            if (!done) {
+                if (!visible) bringToFront()
+                keepInFront(bringToFront)
+            }
+        }
+    }
+
     /** 最初の 1 回だけ [onResolved] を呼び、画面を閉じる。例外が出ても画面は閉じる。 */
     fun resolve(selection: Selection) {
         synchronized(this) {
             if (done) return
             done = true
         }
-        cancelTimer?.invoke()
+        cancelTimers()
         try {
             onResolved(selection)
         } finally {
@@ -94,9 +115,14 @@ class PendingSelection(
             if (done) return
             done = true
         }
-        cancelTimer?.invoke()
+        cancelTimers()
         val close = synchronized(this) { onClose }
         close?.invoke()
+    }
+
+    private fun cancelTimers() {
+        cancelTimer?.invoke()
+        cancelFrontCheck?.invoke()
     }
 }
 
@@ -118,6 +144,9 @@ object PendingSelections {
         if (current === selection) current = null
     }
 }
+
+/** 選択画面が見えているかを確認する間隔。 */
+const val FRONT_CHECK_MS = 300L
 
 /** 保留の上限。応答の上限（5 秒未満）に余裕を持たせる。設定項目にしない。 */
 const val HOLD_MS = 3_500L

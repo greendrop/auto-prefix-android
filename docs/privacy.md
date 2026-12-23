@@ -1,4 +1,4 @@
-# プライバシー
+# プライバシーポリシー / Privacy Policy
 
 [English](#english)
 
@@ -14,8 +14,9 @@
 - **バックアップ**: 自動バックアップと端末間の転送は、無効です。
 - **第三者への提供・解析ツール・広告**: ありません。
 - **削除**: 診断の記録は、診断画面の「消去」で消せます。ほかのデータは、アプリのデータを消去するか、アンインストールすると消えます。
+- **問い合わせ先**: 開発者は greendrop です。このプライバシーポリシーについての質問は、[GitHub Issues](https://github.com/greendrop/auto-prefix-android/issues) に書いてください。Issue は公開されるので、電話番号や個人情報は書かないでください。
 
-この文書は、アプリの動作を説明するものです。コードを変えたら、この文書も同じ PR で直します。
+この文書は、アプリ「自動プレフィックス（AutoPrefix）」のプライバシーポリシーです。アプリの動作を説明するもので、コードを変えたら、この文書も同じ PR で直します。
 
 ## English
 
@@ -29,3 +30,6 @@ AutoPrefix collects nothing and sends nothing.
 - **Backup**: Automatic backup and device-to-device transfer are disabled.
 - **Third parties, analytics, ads**: None.
 - **Deletion**: Clear the diagnostic log with "Clear" on the diagnostics screen. Other data is removed by clearing the app's data or uninstalling.
+- **Contact**: The developer is greendrop. Ask questions about this privacy policy on [GitHub Issues](https://github.com/greendrop/auto-prefix-android/issues). Issues are public, so do not write phone numbers or personal information.
+
+This is the privacy policy of the app "AutoPrefix" (自動プレフィックス).

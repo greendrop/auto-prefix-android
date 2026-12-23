@@ -68,6 +68,44 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - PR のタイトルは日本語のまま載る。利用者に見えない変更（CI など）は削ってよい。
 - 特定の事業者・料金・割引は書かない。番号・個人情報も書かない。
 
+## Google Play
+
+GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）を手元で作って出す。CI では作らず、アップロード鍵も CI に置かない。掲載は [play/listing.md](play/listing.md)、申告と審査は [play/declarations.md](play/declarations.md)。
+
+### 最初の 1 回
+
+1. Play Console で、アカウントの種類と作成日を確認する。2023-11-13 より後に作った個人アカウントなら、本番の前に、12 人以上が 14 日間続けて参加するクローズドテストが必要（[decisions.md](decisions.md)）。
+2. アプリを作る（パッケージ名は `link.greendrop.autoprefix`）。
+3. Play App Signing の設定で、**最初の版を出す前に**「既存の署名鍵を使う」を選び、今の署名鍵（`autoprefix-release.jks`）を登録する。手順は Play Console の表示に従う。Google が作る鍵のままにすると、GitHub Releases の APK と署名がそろわず、相互に上書きインストールできない。
+4. アップロード鍵を、署名鍵とは別に作り（リポジトリの外）、証明書を Play Console に登録する。鍵とパスワードは、署名鍵と同じようにバックアップする。
+
+```sh
+keytool -genkeypair -v -keystore ~/secure/autoprefix-upload.jks \
+  -alias upload -keyalg RSA -keysize 4096 -validity 9125
+keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload \
+  -file ~/secure/autoprefix-upload.pem
+```
+
+5. 登録したあと、Play Console の「アプリ署名鍵の証明書」の SHA-256 が、GitHub Releases の APK の証明書（`apksigner verify --print-certs`）と同じことを確認する。
+6. ストアの掲載と「アプリのコンテンツ」を入力する。
+
+### 版ごとの手順
+
+1. 版を上げる（上の「手順」）。`versionCode` は APK と同じで、Play は同じ値を 2 回受け付けない。
+2. ドラフトを公開したら、そのタグを手元にチェックアウトし、変更がないことを確認する。
+3. アップロード鍵の環境変数を設定して、.aab を作る。署名と、`uses-permission` がないことも検査される。出力は `app/build/outputs/bundle/release/app-release.aab`。
+
+```sh
+export AUTOPREFIX_UPLOAD_KEYSTORE="$HOME/secure/autoprefix-upload.jks"
+export AUTOPREFIX_UPLOAD_KEY_ALIAS=upload
+# AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD・AUTOPREFIX_UPLOAD_KEY_PASSWORD は、履歴に残らない方法で設定する
+scripts/build-bundle.sh
+```
+
+4. Play Console で内部テストに .aab を出し、実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。
+5. 本番に出す（最初は審査の申請）。リリースノートは日本語と English で書く。結果を [play/declarations.md](play/declarations.md) に残す。
+6. 最初に公開したら、README（日本語・English）のインストール方法を直し、Play のリンクを足す。
+
 ## 試しのリリース
 
 公開の前に、非公開のリポジトリで試しのリリースを 1 回作り、上の手順どおりに署名済みの APK を実機へインストールできることを確認する。

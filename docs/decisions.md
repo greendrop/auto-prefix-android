@@ -84,11 +84,16 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 | 提出の形式（[Android App Bundles](https://developer.android.com/guide/app-bundle?hl=en)） | 2021 年 8 月から、新規のアプリは Android App Bundle（.aab）で公開する必要がある。現在の `release.yml` が作るのは APK だけ |
 | 対象 API レベル（[要件](https://developer.android.com/google/play/requirements/target-sdk?hl=en)） | 2026-08-31 から、新規と更新は API 36 以上。現在の `targetSdk` 37 は満たしている |
 
+公開の準備で決めたこと（2026-12-23、[#92](https://github.com/greendrop/auto-prefix-android/issues/92)）:
+
+- プライバシーポリシーの公開 URL は、GitHub の `docs/privacy.md` のページにする。別のホスティングを増やさないためである。アプリと Play Console がこの URL を指すので、ファイルを移動・改名しない。
+- .aab は手元で作り、アップロード鍵で署名する。CI には鍵を足さない。
+- アプリ内で言語を切り替えるので、.aab は言語ごとに分割しない。
+- Play の配信する国は、日本にする。
+
 公開の準備（残り）:
 
 - Play Console で、アカウントの種類と作成日を確認する。12 人テストの対象だった場合は、集められるかを見積もる。
-- 署名鍵を Play App Signing に登録し、アップロード鍵を別に作る。
-- `bundleRelease` で .aab を作り、アップロード鍵で署名する手順を用意する（GitHub Releases の APK は今のまま）。
-- プライバシーポリシーの公開 URL を決め、アプリの設定画面にリンクを出す（`ExternalLinks.PRIVACY`）。
-- Data safety・対象年齢などに回答し、ストアの掲載（日本語・English の説明、スクリーンショット、アイコン）を用意する。特定の事業者・料金・割引は書かない（D20）。
-- [release.md](release.md) に .aab の作成と Play への提出手順を足し、公開したら README のインストール方法を直す。
+- 署名鍵を Play App Signing に登録し、アップロード鍵を別に作る（[release.md](release.md) の「Google Play」）。
+- [play/listing.md](play/listing.md) と [play/declarations.md](play/declarations.md) の内容を Play Console に入力し、本番公開を申請する。
+- 公開したら、README のインストール方法を直す。

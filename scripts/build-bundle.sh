@@ -34,7 +34,11 @@ keytool -J-Duser.language=en -printcert -jarfile "$aab" | grep -E "Owner:|SHA256
 
 echo "== uses-permission =="
 # .aab のマニフェストは protobuf なので、要素名の文字列を探す
-if unzip -p "$aab" base/manifest/AndroidManifest.xml | LC_ALL=C grep -a -q "uses-permission"; then
+# パイプで grep -q に渡すと、unzip が SIGPIPE で失敗して素通りすることがあるので、ファイルに出す
+manifest="$(mktemp)"
+trap 'rm -f "$manifest"' EXIT
+unzip -p "$aab" base/manifest/AndroidManifest.xml >"$manifest"
+if LC_ALL=C grep -a -q "uses-permission" "$manifest"; then
   echo "error: uses-permission が含まれています" >&2
   exit 1
 fi

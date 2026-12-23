@@ -82,7 +82,7 @@ GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）�
 ```sh
 keytool -genkeypair -v -keystore ~/secure/autoprefix-upload.jks \
   -alias upload -keyalg RSA -keysize 4096 -validity 9125
-keytool -export -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload \
+keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload \
   -file ~/secure/autoprefix-upload.pem
 ```
 

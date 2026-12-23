@@ -57,7 +57,7 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 | G2 | F-Droid | 要望が出るまで扱わない |
 | G3 | GitHub Sponsors | 導入しない。サポートの負担を増やさない |
 | G4 | 動作報告の受け入れ | Issue Forms の「端末の動作報告」を [device-compatibility.md](device-compatibility.md) に反映する。反映は、報告者の PR でも、メンテナーでもよい。返信は約束しない |
-| G5 | Android の新しい版への追従 | 年 1 回、Android の beta が出たときにエミュレータで確認する。`targetSdk` の更新も含める。手順は `docs/android-upgrade.md` に書く（[#90](https://github.com/greendrop/auto-prefix-android/issues/90) で作成） |
+| G5 | Android の新しい版への追従 | 年 1 回、Android の beta が出たときにエミュレータで確認する。`targetSdk` の更新も含める。手順は [android-upgrade.md](android-upgrade.md) |
 | G6 | 依存の更新 | Renovate の PR は、CI が通ったら手動でマージする。自動マージはしない。Gradle・Kotlin・Compose の大きな更新は、実機で確認する |
 | G7 | 1.0 の基準 | 次の全部を満たしたとき。(1) 開発者以外の 2 機種以上で、動作の報告がある。(2) 3 か月、重大な不具合の報告がない。(3) Android の次の版への追従を、1 回済ませている |
 | G8 | 保守の方針 | ベストエフォートで、メンテナーの端末で確認できる範囲で保守する。保守を止めるとき（アーカイブ）の書き方を、CONTRIBUTING に一文書く |

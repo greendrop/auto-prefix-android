@@ -90,6 +90,13 @@ PR の「確認」には、実行したものにだけチェックを付けま�
 | `needs-info` | 判断に必要な情報が足りない。届かなければ閉じることがあります |
 | `wontfix` | 対応しない。「Close as not planned」で閉じます |
 
+## 依存の更新（Renovate）
+
+- Renovate の PR は、CI が通ったら手動でマージします。自動マージはしません。
+- マージの前に、変更点を確認します。依存が増える・変わる場合は、AboutLibraries の出力でライセンスを確認します。
+- Gradle（AGP を含む）・Kotlin・Compose の大きな更新（メジャー・マイナー）は、実機でも確認してからマージします。確認する項目は、[リリース手順](docs/release.md)の「全項目の確認」です。
+- Android の新しい版への追従は、[別の手順](docs/android-upgrade.md)で行います。
+
 ## 保守の方針
 
 メンテナーの端末で確認できる範囲で、ベストエフォートで保守します。保守を止めるときは、README の先頭にそのことを書き、GitHub のリポジトリをアーカイブ（読み取り専用）にします。
@@ -112,4 +119,5 @@ Bug reports, device reports and pull requests are welcome. Maintenance is best-e
   - New dependencies must be compatible with Apache-2.0.
 - **AI-assisted PRs** are accepted if you have read and understood the code, the tool's terms give you rights to the output and allow publishing it under Apache-2.0, and you mark the AI with `Co-Authored-By`. Never paste real numbers or personal data into prompts or PRs.
 - **Device reports**: list the device, Android version, phone app, what you checked and what you could not. Do not include phone numbers. You can add rows to [docs/device-compatibility.md](docs/device-compatibility.md), or the maintainer may do it from your report. If a report contains a phone number or personal data, the maintainer removes it.
+- **Dependency updates**: Renovate PRs are merged by hand after CI passes, never automatically. Major or minor updates of Gradle (including AGP), Kotlin or Compose are checked on a real device first. Following new Android versions is described in [docs/android-upgrade.md](docs/android-upgrade.md) (Japanese).
 - Contributions are licensed under [Apache-2.0](LICENSE).

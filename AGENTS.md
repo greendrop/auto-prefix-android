@@ -5,7 +5,7 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 ## 文書
 
 - `README.md`: アプリの概要、ビルド方法。`CONTRIBUTING.md`: 貢献の流れ。
-- `docs/call-rules.md`: 発信の判定ルール。`docs/decisions.md`: 設計上の決定と理由。`docs/privacy.md`: プライバシー。`docs/device-compatibility.md`: 動作確認した端末。`docs/release.md`: リリース手順。
+- `docs/call-rules.md`: 発信の判定ルール。`docs/decisions.md`: 設計上の決定と理由。`docs/privacy.md`: プライバシー。`docs/device-compatibility.md`: 動作確認した端末。`docs/release.md`: リリース手順。`docs/android-upgrade.md`: Android の新しい版への追従の手順。
 - 判定や方針を変えたら、同じ PR で該当する文書も直す。
 - 進め方: 1 つの PR では 1 つの目的を扱う。
 

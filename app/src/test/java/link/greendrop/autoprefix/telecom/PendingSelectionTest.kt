@@ -152,4 +152,41 @@ class PendingSelectionTest {
         p.markShown(2_000)
         assertEquals(1_200L, p.shownAtMs)
     }
+
+    @Test
+    fun brings_the_picker_to_the_front_while_it_is_not_visible() {
+        val p = pending()
+        var brought = 0
+        p.keepInFront { brought++ }
+        assertEquals(FRONT_CHECK_MS, timer.delayMs)
+        // 一度も作られていない画面も、見えていないので出し直す。
+        timer.fire()
+        timer.fire()
+        assertEquals(2, brought)
+        p.visible = true
+        timer.fire()
+        assertEquals(2, brought)
+        // 見えたあとに隠れたら、また出し直す。
+        p.visible = false
+        timer.fire()
+        assertEquals(3, brought)
+    }
+
+    @Test
+    fun stops_bringing_to_the_front_after_resolution() {
+        val p = pending()
+        var brought = 0
+        p.keepInFront { brought++ }
+        p.resolve(Selection.NoPrefix)
+        timer.fire()
+        assertEquals(0, brought)
+    }
+
+    @Test
+    fun does_not_start_checking_after_abandon() {
+        val p = pending()
+        p.abandon()
+        p.keepInFront { error("呼ばれない") }
+        timer.fire()
+    }
 }

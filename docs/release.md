@@ -74,10 +74,28 @@ GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）�
 
 ### 最初の 1 回
 
-1. Play Console で、アカウントの種類と作成日を確認する。2023-11-13 より後に作った個人アカウントなら、本番の前に、12 人以上が 14 日間続けて参加するクローズドテストが必要（[decisions.md](decisions.md)）。
-2. アプリを作る（パッケージ名は `link.greendrop.autoprefix`）。
-3. Play App Signing の設定で、**最初の版を出す前に**「既存の署名鍵を使う」を選び、今の署名鍵（`autoprefix-release.jks`）を登録する。手順は Play Console の表示に従う。Google が作る鍵のままにすると、GitHub Releases の APK と署名がそろわず、相互に上書きインストールできない。
-4. アップロード鍵を、署名鍵とは別に作り（リポジトリの外）、証明書を Play Console に登録する。鍵とパスワードは、署名鍵と同じようにバックアップする。
+1. Play Console の「デベロッパー アカウント」で、アカウントの種類を確認する。2023-11-13 より後に作った個人アカウントなら、本番の前に、12 人以上が 14 日間続けて参加するクローズドテストが必要（このアプリのアカウントは組織なので、対象外）。
+2. アプリを作る（パッケージ名は `link.greendrop.autoprefix`、無料）。まだファイルはアップロードしない。
+3. 署名鍵を登録する。新しいアプリは、Google が作る鍵が既定である。そのままにすると、GitHub Releases の APK と署名がそろわず、相互に上書きインストールできない。鍵を変えられるのは、オープンテストか本番にリリースを出すまで。
+   - 今の署名鍵の SHA-256 が、GitHub Releases の APK の証明書（`apksigner verify --print-certs`）と同じことを先に確認する。
+
+     ```sh
+     keytool -list -v -keystore ~/secure/autoprefix-release.jks -alias autoprefix | grep SHA256:
+     ```
+
+   - 「Google Play による保護」→「Google Play ストアの保護」→「Play アプリ署名の管理」→「鍵を変更」→「手順に沿って、アプリ署名鍵のコピーを提供します。」を選ぶ。「別のアプリと同じ鍵」は選ばない。
+   - `pepk.jar` と暗号化用の公開鍵をダウンロードし、リポジトリの外のフォルダに置いて、画面に出るコマンドを実行する。例:
+
+     ```sh
+     java -jar ~/secure/play-pepk/pepk.jar \
+       --keystore="$HOME/secure/autoprefix-release.jks" --alias=autoprefix \
+       --output="$HOME/secure/play-pepk/output.zip" --include-cert --rsa-aes-encryption \
+       --encryption-key-path="$HOME/secure/play-pepk/encryption_public_key.pem"
+     ```
+
+     パスワードは、聞かれたら入力する（コマンドに書かない）。今の鍵は、キーストアと鍵のパスワードが同じである。
+   - `output.zip` をアップロードし、「アプリ署名鍵の証明書」の SHA-256 が同じことを確認してから、`output.zip` を削除する。
+4. アップロード鍵を、署名鍵とは別に作る（リポジトリの外）。鍵とパスワードは、署名鍵と同じようにバックアップする。
 
 ```sh
 keytool -genkeypair -v -keystore ~/secure/autoprefix-upload.jks \
@@ -86,8 +104,8 @@ keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload 
   -file ~/secure/autoprefix-upload.pem
 ```
 
-5. 登録したあと、Play Console の「アプリ署名鍵の証明書」の SHA-256 が、GitHub Releases の APK の証明書（`apksigner verify --print-certs`）と同じことを確認する。
-6. ストアの掲載と「アプリのコンテンツ」を入力する。
+5. 「アップロード鍵の証明書」の「アップロード鍵のリセットをリクエスト」から、`autoprefix-upload.pem` を登録する。反映には日数がかかる（2026-12-23 の申請は、2 日後の 12-25 から有効）。画面に出る日時より後に、.aab をアップロードする。
+6. ストアの掲載と「アプリのコンテンツ」を入力し、配信する国（日本）と内部テストのテスターを設定する。
 
 ### 版ごとの手順
 
@@ -98,8 +116,11 @@ keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload 
 ```sh
 export AUTOPREFIX_UPLOAD_KEYSTORE="$HOME/secure/autoprefix-upload.jks"
 export AUTOPREFIX_UPLOAD_KEY_ALIAS=upload
-# AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD・AUTOPREFIX_UPLOAD_KEY_PASSWORD は、履歴に残らない方法で設定する
+printf 'password: '; read -rs AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD; echo  # 履歴に残さない
+export AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD
+export AUTOPREFIX_UPLOAD_KEY_PASSWORD="$AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD"  # PKCS12 では同じ
 scripts/build-bundle.sh
+unset AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD AUTOPREFIX_UPLOAD_KEY_PASSWORD
 ```
 
 4. Play Console で内部テストに .aab を出し、実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。

@@ -7,32 +7,29 @@ Play Console の「アプリのコンテンツ」などに入れる回答の案�
 | 項目 | 回答 | 根拠 |
 | --- | --- | --- |
 | プライバシー ポリシー | `https://github.com/greendrop/auto-prefix-android/blob/main/docs/privacy.md` | [privacy.md](../privacy.md) |
-| アプリのアクセス権 | すべての機能を、特別な権限なしで利用できる（ログインなし）。下の「審査担当者向けの説明」を添える | — |
+| ログインの詳細（以前の「アプリのアクセス権」） | 「はい」（アクセス制限あり）にして、下の「審査担当者向けの説明」を手順に入れる。ユーザー名・パスワードは空欄（ログインはない） | 日本の回線でしかダイアログが出ない。[ヘルプ 9859455](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en) は、場所による制限も情報の提供を求める |
 | 広告 | 含まない | 広告の依存がない |
 | コンテンツのレーティング | 質問票で、暴力・性的表現・ユーザー間の交流・位置情報の共有・購入などは、すべて「なし」 | ツールのアプリ |
-| 対象年齢 | 18 歳以上だけを選ぶ | 子ども向けではない |
+| 対象年齢 | 18 歳以上だけを選ぶ。「未成年と判断したユーザーによる使用を制限する」はチェックしない | 子ども向けではないが、締め出す理由もない |
 | データ セーフティ | ユーザーデータを収集も共有もしない | `uses-permission` がなく、ネットワークに接続しない |
 | 広告 ID | 使用しない | `AD_ID` の権限がない |
 | 機密性の高い権限の宣言 | 該当なし（SMS・通話履歴などの権限を使わない） | `ROLE_CALL_REDIRECTION` の宣言の要件は、記載がない（[decisions.md](../decisions.md)） |
-| ニュース・政府・金融・健康 | どれも該当しない | — |
+| ニュース・行政アプリ | どれも該当しない | — |
+| 金融取引機能 | 「このアプリは金融取引機能を提供していません」 | — |
+| 健康アプリ | 「アプリに健康関連の機能はない」 | 緊急番号の除外は、救急の機能ではない |
+| 事業者ステータス | アカウントから引き継ぐ（「はい」） | 組織アカウント |
+| 利用規約の URL | 空欄 | 利用規約はない |
 
 ## 審査担当者向けの説明
 
-このアプリは、日本以外のネットワークではダイアログを出さない。審査が国外の回線で行われると「動かない」と判断される可能性があるので、「アプリのアクセス権」の手順の欄などに、次を書く。
+このアプリは、日本以外のネットワークではダイアログを出さない。審査が国外の回線で行われると「動かない」と判断される可能性があるので、「ログインの詳細」の「新しい手順を追加」で、名前を `Japan network only` にして、その他の手順に次を書く。
 
 ```text
-No login or account is required.
-
-AutoPrefix is a call redirection app for phone networks in Japan. It adds a dialing prefix chosen by the user, using CallRedirectionService (ROLE_CALL_REDIRECTION).
-
-Important: by design, the prefix dialog appears ONLY when the device is on a Japanese mobile network. On any other network, calls go through unchanged, so you will not see the dialog outside Japan.
-
-To check the app:
+No login or payment. The prefix dialog appears ONLY on a Japanese mobile network; elsewhere calls go through unchanged by design.
 1. Open the app and set it as the call redirection app.
-2. Add a prefix (184 or 186), and turn on "Show dialog when calling".
-3. On a Japanese network, dial a Japanese mobile or landline number from the phone app. A dialog lets you pick a prefix, "No prefix", or cancel.
-
-The app declares no permissions and does not connect to the network. Source code: https://github.com/greendrop/auto-prefix-android
+2. Add prefix 184 and turn on "Show dialog when calling".
+3. On a Japanese network, dial a Japanese number from the phone app. The dialog lets you pick a prefix, "No prefix", or cancel.
+No permissions, no network access. Source: https://github.com/greendrop/auto-prefix-android
 ```
 
 ## 審査の結果

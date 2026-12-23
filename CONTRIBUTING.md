@@ -55,13 +55,52 @@ PR の「確認」には、実行したものにだけチェックを付けま�
 
 機種ごとの結果は、[docs/device-compatibility.md](docs/device-compatibility.md) の表に足せます。
 
+## 報告の扱い
+
+返信と対応は約束しません。返信するときは、[返信のひな形](docs/reply-templates.md)を使います。
+
+### 電話番号・個人情報が書かれていた場合
+
+反映や返信より先に、次を行います。
+
+1. 本文やコメントを編集して、番号を `090-XXXX-XXXX` のように伏せます。
+2. 編集の履歴にも残るので、「edited」から元の版を選び、「Options」→「Delete revision from history」で消します。
+3. タイトルに書かれていた場合は、変更の前後がタイムラインに残るので、Issue を削除します。
+4. スクリーンショットや添付ファイルは、本文から外してもファイルが残ることがあるので、[GitHub Support](https://support.github.com/) に削除を依頼します。
+
+### 動作報告を表に反映する
+
+「端末の動作報告」の Issue を、[docs/device-compatibility.md](docs/device-compatibility.md) の表に反映します。報告した人が PR を出しても、メンテナーが反映してもかまいません。
+
+1. 機種・Android のバージョン・結果が書かれているかを確認します。足りなければ `needs-info` ラベルを付けます。
+2. 表に 1 行足します。機種・Android・電話アプリ・アプリのバージョンが同じ行があれば、その行を直します。
+3. 結果は、表の上の「結果の書き方」に従います。フォームでチェックのない項目は、失敗とは限りません。備考を読み、確認していなければ「未確認」として備考に書きます。
+4. 備考には、確認した項目と、できなかったことを短く書きます。報告者の名前や番号は書きません。
+5. PR の概要に `Closes #番号` を書き、マージで Issue を閉じます。
+
+不具合の報告で、特定の機種だけの問題と分かり、直せない場合も、同じ表に ⚠️ か ❌ で足します。
+
+### ラベル
+
+| ラベル | 使うとき |
+| --- | --- |
+| `bug` | 不具合の報告（フォームが自動で付けます） |
+| `device-report` | 端末の動作報告（フォームが自動で付けます） |
+| `enhancement` | 機能の要望（フォームが自動で付けます） |
+| `needs-info` | 判断に必要な情報が足りない。届かなければ閉じることがあります |
+| `wontfix` | 対応しない。「Close as not planned」で閉じます |
+
+## 保守の方針
+
+メンテナーの端末で確認できる範囲で、ベストエフォートで保守します。保守を止めるときは、README の先頭にそのことを書き、GitHub のリポジトリをアーカイブ（読み取り専用）にします。
+
 ## ライセンス
 
 貢献は、このリポジトリと同じ [Apache License 2.0](LICENSE) で公開されます。
 
 ## English summary
 
-Bug reports, device reports and pull requests are welcome. Maintenance is best-effort; response times are not guaranteed. Aggressive behavior will not be tolerated.
+Bug reports, device reports and pull requests are welcome. Maintenance is best-effort, limited to what can be checked on the maintainer's devices; replies and response times are not guaranteed. If maintenance stops, the README will say so and the repository will be archived. Aggressive behavior will not be tolerated.
 
 - **Build and test**: see the [README](README.en.md#building). Run `./gradlew testDebugUnitTest lintDebug assembleDebug` before opening a PR. Strings must exist in both `values/` (Japanese) and `values-en/` (English).
 - **Flow**: discuss big changes in an issue first, branch from `main`, keep one purpose per PR, use Conventional Commits, and fill in the PR template. CI must pass.
@@ -72,5 +111,5 @@ Bug reports, device reports and pull requests are welcome. Maintenance is best-e
   - Do not add permissions (`uses-permission`), network access, or call-log access. Do not log numbers. Keep backup disabled.
   - New dependencies must be compatible with Apache-2.0.
 - **AI-assisted PRs** are accepted if you have read and understood the code, the tool's terms give you rights to the output and allow publishing it under Apache-2.0, and you mark the AI with `Co-Authored-By`. Never paste real numbers or personal data into prompts or PRs.
-- **Device reports**: list the device, Android version, phone app, what you checked and what you could not. Do not include phone numbers. You can add rows to [docs/device-compatibility.md](docs/device-compatibility.md).
+- **Device reports**: list the device, Android version, phone app, what you checked and what you could not. Do not include phone numbers. You can add rows to [docs/device-compatibility.md](docs/device-compatibility.md), or the maintainer may do it from your report. If a report contains a phone number or personal data, the maintainer removes it.
 - Contributions are licensed under [Apache-2.0](LICENSE).

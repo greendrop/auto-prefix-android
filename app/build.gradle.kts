@@ -43,6 +43,12 @@ android {
             }
         }
     }
+    bundle {
+        // アプリ内で言語を切り替えるので、.aab を言語ごとに分割しない（分割すると、端末の言語の文字列しか入らない）。
+        language {
+            enableSplit = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

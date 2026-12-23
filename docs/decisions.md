@@ -53,7 +53,7 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 
 | # | 論点 | 決定 |
 | --- | --- | --- |
-| G1 | Google Play への公開 | 今は決めない。登録で公開される個人情報、個人アカウントに必要なテスト、署名などを調べてから決める（[#91](https://github.com/greendrop/auto-prefix-android/issues/91)）。公開しない選択もある |
+| G1 | Google Play への公開 | 公開する（2026-12-23、[#91](https://github.com/greendrop/auto-prefix-android/issues/91)）。理由と調査の結果は、下の「Google Play の調査（G1）」 |
 | G2 | F-Droid | 要望が出るまで扱わない |
 | G3 | GitHub Sponsors | 導入しない。サポートの負担を増やさない |
 | G4 | 動作報告の受け入れ | Issue Forms の「端末の動作報告」を [device-compatibility.md](device-compatibility.md) に反映する。反映は、報告者の PR でも、メンテナーでもよい。返信は約束しない |
@@ -62,3 +62,31 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 | G7 | 1.0 の基準 | 次の全部を満たしたとき。(1) 開発者以外の 2 機種以上で、動作の報告がある。(2) 3 か月、重大な不具合の報告がない。(3) Android の次の版への追従を、1 回済ませている |
 | G8 | 保守の方針 | ベストエフォートで、メンテナーの端末で確認できる範囲で保守する。保守を止めるとき（アーカイブ）の書き方を、CONTRIBUTING に一文書く |
 | G9 | 利用状況の把握 | しない。GitHub の Star・Issue・ダウンロード数を見るだけにする |
+
+### Google Play の調査（G1）
+
+公開する理由:
+
+- 開発者アカウントを持っていて、公開中のアプリがある。登録料はかからず、登録のために新たに公開する個人情報も、基本的にない。
+- 既存の署名鍵を Play App Signing に登録でき、GitHub Releases の APK と署名をそろえられる。
+- 毎年の `targetSdk` の更新は、G5 の追従と同じ作業で対応できる。
+
+公式の文書で確認した内容（確認日は 2026-12-23。各ページに更新日の表示はない）:
+
+| 論点 | 確認した内容 |
+| --- | --- |
+| 公開される情報（[アカウントに必要な情報](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)） | 個人アカウントは、法的な氏名・国・開発者のメールアドレスが公開される。収益化すると住所の全体、EEA などで「trader」にあたると電話番号も公開される。このアカウントは、公開中のアプリのページに連絡先がすでに出ている |
+| テスト（[新しい個人アカウントの要件](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)） | 2023-11-13 より後に作った個人アカウントは、12 人以上が 14 日間続けて参加するクローズドテストが必要。公開中のアプリの日付（2021-09-26）から、このアカウントは対象外と判断した（Play Console で確認する） |
+| 署名（[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)） | 既存の鍵のコピーを登録できる（RSA 2048 bit 以上）。オープンテストか本番に出す前に設定する。アップロード鍵は、署名鍵と別にすることが推奨されている |
+| 通話リダイレクト（[機密情報にアクセスする権限と API](https://support.google.com/googleplay/android-developer/answer/9888170?hl=en)、[SMS・通話履歴の権限](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)） | `ROLE_CALL_REDIRECTION`・`CallRedirectionService` の宣言の要件は、記載がない。SMS・通話履歴の権限は宣言していない。記載がないことは、審査で指摘されないことを保証しない |
+| Data safety（[データ セーフティ](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)） | データを収集しないアプリも、フォームの回答とプライバシーポリシーの URL が必要 |
+| プライバシーポリシー（[ユーザーデータ ポリシー](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)） | Play Console の欄にリンクを、アプリ内にリンクか本文を置く |
+| 対象 API レベル（[要件](https://developer.android.com/google/play/requirements/target-sdk?hl=en)） | 2026-08-31 から、新規と更新は API 36 以上。現在の `targetSdk` 37 は満たしている |
+
+公開の準備（残り）:
+
+- Play Console で、アカウントの種類と作成日を確認する。12 人テストの対象だった場合は、集められるかを見積もる。
+- 署名鍵を Play App Signing に登録し、アップロード鍵を別に作る。
+- プライバシーポリシーの公開 URL を決め、アプリの設定画面にリンクを出す（`ExternalLinks.PRIVACY`）。
+- Data safety・対象年齢などに回答し、ストアの掲載（日本語・English の説明、スクリーンショット、アイコン）を用意する。特定の事業者・料金・割引は書かない（D20）。
+- [release.md](release.md) に Play への提出手順を足し、公開したら README のインストール方法を直す。

@@ -80,7 +80,7 @@ GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）�
    - 今の署名鍵の SHA-256 が、GitHub Releases の APK の証明書（`apksigner verify --print-certs`）と同じことを先に確認する。
 
      ```sh
-     keytool -list -v -keystore ~/secure/autoprefix-release.jks -alias autoprefix | grep SHA256:
+     keytool -J-Duser.language=en -list -v -keystore ~/secure/autoprefix-release.jks -alias autoprefix | grep SHA256:
      ```
 
    - 「Google Play による保護」→「Google Play ストアの保護」→「Play アプリ署名の管理」→「鍵を変更」→「手順に沿って、アプリ署名鍵のコピーを提供します。」を選ぶ。「別のアプリと同じ鍵」は選ばない。

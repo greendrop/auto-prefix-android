@@ -8,6 +8,17 @@
 - `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`（0.1.0 → 100、0.2.3 → 203、1.0.0 → 10000）。必ず前のバージョンより大きくする。
 - バージョンは `app/build.gradle.kts` の `defaultConfig` で更新する。`scripts/check-version.sh` が、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する。CI（`ci.yml`）の PR で同じ検査をするので、`main` にマージしたあとの `release` ワークフローでは失敗しない。
 
+### どの桁を上げるか
+
+| 変更の内容 | 上げる桁 | 例 |
+| --- | --- | --- |
+| 使い方や動作が変わる機能の追加・変更 | MINOR | 0.1.2 → 0.2.0 |
+| 不具合の修正、小さな改善、依存の更新 | PATCH | 0.1.2 → 0.1.3 |
+
+- コミットの種類（`feat:` など）だけで機械的に決めず、変更の内容で判断する。
+- 文書や CI だけの変更では、バージョンを上げない（必要があって上げるのはよい）。
+- 1.0.0 にする基準は、[decisions.md](decisions.md) の G7。
+
 ## 署名鍵
 
 - 鍵は Git に置かない（`.gitignore` で `*.jks`・`*.keystore`・`*.p12` を除外）。
@@ -31,7 +42,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## 手順
 
-1. バージョンを更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` を直す。CI が通ったら `main` にマージする。
+1. バージョンを更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` と、[Play のリリースノート](#play-のリリースノート)を直す。CI が通ったら `main` にマージする。AI エージェントには「バージョンを上げる PR を作って」と指示できる（`.agents/skills/release-pr/`）。
 2. `main` への push で `release` ワークフローが起動する（`app/build.gradle.kts` が変わったときだけ）。タグは打たない。`app/build.gradle.kts` を変えずに動かしたいとき（初回のリリース、失敗後の再実行など）は、Actions の画面か `gh workflow run release.yml --ref main` で手動実行する。入力はなく、`main` の最新だけが対象で、同じ検査を通る。
    - `check` ジョブ（Secrets なし）: `versionName`・`versionCode` を確認し、`vX.Y.Z` のリリース（ドラフトを含む）が既にあれば、ここで止める。
    - Required reviewers が承認すると、`release` ジョブが動く。
@@ -55,7 +66,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。ドラフトがあると、`check` ジョブが「作らない」と判断する。
 - 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR を `main` に入れる。バージョンは、公開前なら上げずに、手動実行でドラフトを作り直してよい（同じバージョンのリリースが無いことが条件）。公開したあとは、次のバージョンを出す。
 
-## リリースノート
+## GitHub のリリースノート
 
 ワークフローが、ドラフトの本文を自動で作る。
 
@@ -67,6 +78,23 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - 「既知の問題」を書く（なければ「なし / None」）。
 - PR のタイトルは日本語のまま載る。利用者に見えない変更（CI など）は削ってよい。
 - 特定の事業者・料金・割引は書かない。番号・個人情報も書かない。
+
+## Play のリリースノート
+
+- 置き場所は `docs/play/release-notes/ja-JP.txt`（日本語）と `en-US.txt`（English）。バージョンを上げる PR で、今回の内容に置き換える。
+- 利用者向けに書き、GitHub のリリースノート（PR の一覧）は流用しない。
+- 各言語は 500 文字まで（[公式の文書](https://support.google.com/googleplay/android-developer/answer/9859348)）。
+- 宣伝や、利用者に操作を求める文は書かない。特定の事業者・料金・割引、番号・個人情報も書かない。
+- Play Console のリリースノート欄には、言語タグで囲んで手で貼る。
+
+```text
+<ja-JP>
+（ja-JP.txt の内容）
+</ja-JP>
+<en-US>
+（en-US.txt の内容）
+</en-US>
+```
 
 ## Google Play
 
@@ -123,8 +151,8 @@ scripts/build-bundle.sh
 unset AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD AUTOPREFIX_UPLOAD_KEY_PASSWORD
 ```
 
-4. Play Console で内部テストに .aab を出し、実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。
-5. 本番に出す（最初は審査の申請）。リリースノートは日本語と English で書く。結果を [play/declarations.md](play/declarations.md) に残す。
+4. Play Console で内部テストに .aab を出し（[リリースノート](#play-のリリースノート)を貼る）、実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。
+5. 本番に出す（最初は審査の申請）。リリースノートは、内部テストと同じものを貼る。結果を [play/declarations.md](play/declarations.md) に残す。
 6. 最初に公開したら、README（日本語・English）のインストール方法を直し、Play のリンクを足す。
 
 ## 試しのリリース

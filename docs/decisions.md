@@ -75,8 +75,8 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 
 | 論点 | 確認した内容 |
 | --- | --- |
-| 公開される情報（[アカウントに必要な情報](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)） | 個人アカウントは、法的な氏名・国・開発者のメールアドレスが公開される。収益化すると住所の全体、EEA などで「trader」にあたると電話番号も公開される。このアカウントは、公開中のアプリのページに連絡先がすでに出ている |
-| テスト（[新しい個人アカウントの要件](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)） | 2023-11-13 より後に作った個人アカウントは、12 人以上が 14 日間続けて参加するクローズドテストが必要。公開中のアプリの日付（2021-09-26）から、このアカウントは対象外と判断した（Play Console で確認する） |
+| 公開される情報（[アカウントに必要な情報](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)） | このアカウントは組織アカウントである。組織アカウントは、法的な名称・D-U-N-S 番号・住所・開発者のメールアドレスと電話番号が公開される。公開中のアプリがあり、このアプリのために新たに公開する情報はない |
+| テスト（[新しい個人アカウントの要件](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)） | 12 人以上が 14 日間続けて参加するクローズドテストは、2023-11-13 より後に作った個人アカウントが対象。このアカウントは組織アカウントなので、対象外と判断した |
 | 署名（[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)） | 既存の鍵のコピーを登録できる（RSA 2048 bit 以上）。オープンテストか本番に出す前に設定する。アップロード鍵は、署名鍵と別にすることが推奨されている |
 | 通話リダイレクト（[機密情報にアクセスする権限と API](https://support.google.com/googleplay/android-developer/answer/9888170?hl=en)、[SMS・通話履歴の権限](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)） | `ROLE_CALL_REDIRECTION`・`CallRedirectionService` の宣言の要件は、記載がない。SMS・通話履歴の権限は宣言していない。記載がないことは、審査で指摘されないことを保証しない |
 | Data safety（[データ セーフティ](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)） | データを収集しないアプリも、フォームの回答とプライバシーポリシーの URL が必要 |
@@ -93,7 +93,5 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 
 公開の準備（残り）:
 
-- Play Console で、アカウントの種類と作成日を確認する。12 人テストの対象だった場合は、集められるかを見積もる。
-- 署名鍵を Play App Signing に登録し、アップロード鍵を別に作る（[release.md](release.md) の「Google Play」）。
-- [play/listing.md](play/listing.md) と [play/declarations.md](play/declarations.md) の内容を Play Console に入力し、本番公開を申請する。
+- 内部テストで Play からインストールして確認し、本番公開を申請する（[release.md](release.md) の「Google Play」）。
 - 公開したら、README のインストール方法を直す。

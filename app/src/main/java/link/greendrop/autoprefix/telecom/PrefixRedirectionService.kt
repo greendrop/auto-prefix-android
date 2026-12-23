@@ -41,7 +41,7 @@ class PrefixRedirectionService : CallRedirectionService() {
         initialPhoneAccount: PhoneAccountHandle,
         allowInteractiveResponse: Boolean,
     ) {
-        // 4 引数版の handle は E.164、originalHandle はダイヤルされたままの形式。
+        // 4 引数の `onPlaceCall` の handle は E.164、originalHandle はダイヤルされたままの形式。
         respond("4arg", handle, originalHandle, initialPhoneAccount, allowInteractiveResponse)
     }
 

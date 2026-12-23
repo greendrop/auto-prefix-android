@@ -1,12 +1,12 @@
 # リリース手順
 
-版（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、その版のタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
+バージョン（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、そのバージョンのタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
 
-## 版の付け方
+## バージョンの付け方
 
 - `versionName` は `MAJOR.MINOR.PATCH`（最初は `0.1.0`）。0.x も正式なリリースにする（`v0.1.0` だけはプレリリース）。
-- `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`（0.1.0 → 100、0.2.3 → 203、1.0.0 → 10000）。必ず前の版より大きくする。
-- 版は `app/build.gradle.kts` の `defaultConfig` で更新する。`scripts/check-version.sh` が、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する。CI（`ci.yml`）の PR で同じ検査をするので、`main` にマージしたあとの `release` ワークフローでは失敗しない。
+- `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`（0.1.0 → 100、0.2.3 → 203、1.0.0 → 10000）。必ず前のバージョンより大きくする。
+- バージョンは `app/build.gradle.kts` の `defaultConfig` で更新する。`scripts/check-version.sh` が、`versionName` が `MAJOR.MINOR.PATCH` であることと、`versionCode` が上の式の値と一致することを確認する。CI（`ci.yml`）の PR で同じ検査をするので、`main` にマージしたあとの `release` ワークフローでは失敗しない。
 
 ## 署名鍵
 
@@ -26,12 +26,12 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
   - Required reviewers が、承認の前に、ビルドされるコミットの `release.yml` と `build.gradle.kts` を読む。
   - Environment `release` の Deployment branches を `main` だけにする（手動実行を許すので必須。ブランチ上のワークフローで署名の Secrets を読ませない）。Ruleset で、`v*` のタグの作成・更新・削除を管理者だけに制限する（タグは公開時に GitHub が作る。手でタグを打たせない）。
 - バックアップ: 鍵ファイルとパスワードを、暗号化した保管先（パスワードマネージャーと、暗号化した外部媒体など）の 2 か所以上に置く。Secrets は読み出せないので、Secrets だけをバックアップにしない。鍵を失うと、同じ署名の更新を配れなくなる。
-- 漏えいしたとき: Environment の Secrets を削除し、新しい鍵を作り、新しい鍵で署名した版を案内する（署名が変わるため、利用者は再インストールが必要になる）。旧い鍵の APK を GitHub Releases から削除し、README と Release に経緯を書く。
+- 漏えいしたとき: Environment の Secrets を削除し、新しい鍵を作り、新しい鍵で署名したバージョンを案内する（署名が変わるため、利用者は再インストールが必要になる）。旧い鍵の APK を GitHub Releases から削除し、README と Release に経緯を書く。
 - ローカルで署名するときは、環境変数 `AUTOPREFIX_KEYSTORE`・`AUTOPREFIX_KEYSTORE_PASSWORD`・`AUTOPREFIX_KEY_ALIAS`・`AUTOPREFIX_KEY_PASSWORD` を渡して `./gradlew assembleRelease` を実行する（未設定なら署名なしの APK になる）。`scripts/verify-release.sh <apk>` で検査できる。
 
 ## 手順
 
-1. 版を更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` を直す。CI が通ったら `main` にマージする。
+1. バージョンを更新する PR を作る。`app/build.gradle.kts` の `versionName`・`versionCode` を直す。CI が通ったら `main` にマージする。
 2. `main` への push で `release` ワークフローが起動する（`app/build.gradle.kts` が変わったときだけ）。タグは打たない。`app/build.gradle.kts` を変えずに動かしたいとき（初回のリリース、失敗後の再実行など）は、Actions の画面か `gh workflow run release.yml --ref main` で手動実行する。入力はなく、`main` の最新だけが対象で、同じ検査を通る。
    - `check` ジョブ（Secrets なし）: `versionName`・`versionCode` を確認し、`vX.Y.Z` のリリース（ドラフトを含む）が既にあれば、ここで止める。
    - Required reviewers が承認すると、`release` ジョブが動く。
@@ -39,21 +39,21 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
    - 単体テスト・lint・`assembleRelease`（R8 の最適化あり）を実行し、署名する。
    - `scripts/verify-release.sh` で、署名（`apksigner`）、`uses-permission` がないこと、`allowBackup="false"` を確認する。
    - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリースに添付する。
-4. ドラフトの APK を実機にインストールして確認する。日常利用の版の確認とは別に行う。CI は、署名した APK が実機で起動することを確かめないためである。
-   - 簡易の確認（毎回）: 前の版に上書きインストールして起動する。自分の別回線に発信し、選択ダイアログが出たらキャンセルする。
+4. ドラフトの APK を実機にインストールして確認する。日常利用しているバージョンの確認とは別に行う。CI は、署名した APK が実機で起動することを確かめないためである。
+   - 簡易の確認（毎回）: 前のバージョンに上書きインストールして起動する。自分の別回線に発信し、選択ダイアログが出たらキャンセルする。
    - 全項目の確認: 前のリリースから、発信の処理・判定・ダイアログ、`AndroidManifest.xml` の宣言、ビルド設定（R8 と `app/src/main/keepRules/` のルールなど）、`targetSdk`、依存ライブラリのどれかを変えたときに行う。
      - ロールの取得、プレフィックスの付与、発信時の選択ダイアログ、「プレフィックスなし」、時間切れ、診断、言語の切り替え。
      - `CallRedirectionService` とダイアログの Activity が、最適化で壊れていないこと。
    - 直した不具合があれば、直っていることも確認する。
    - 実発信は、自分の別回線か了承を得た相手に、短時間・最小回数で行う。緊急通報番号（110・118・119）には発信しない。
-   - [device-compatibility.md](device-compatibility.md) は、版ごとには更新しない。機種や Android のバージョンが増えたとき、結果が変わったときに直す（実在の番号は書かない）。
+   - [device-compatibility.md](device-compatibility.md) は、アプリのバージョンごとには更新しない。機種や Android のバージョンが増えたとき、結果が変わったときに直す（実在の番号は書かない）。
 5. 問題がなければ、ドラフトを公開する（`gh release edit vX.Y.Z --draft=false`、または Web）。タグは、このときに、ビルドしたコミットへ作られる。公開したら、「Latest」になっていることを確認する。問題があれば、ドラフトを削除して直す（「失敗したとき」）。
 
 ## 失敗したとき
 
 - 一時的な失敗（ネットワークなど）: Actions の画面で、その Run を「Re-run jobs」で再実行する。再実行は、元の `main` のコミットを、そのコミットのワークフローでビルドする。`main` の最新でやり直したいときは、手動実行する。
 - 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。ドラフトがあると、`check` ジョブが「作らない」と判断する。
-- 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR を `main` に入れる。版は、公開前なら上げずに、手動実行でドラフトを作り直してよい（同じ版のリリースが無いことが条件）。公開したあとは、次の版を出す。
+- 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR を `main` に入れる。バージョンは、公開前なら上げずに、手動実行でドラフトを作り直してよい（同じバージョンのリリースが無いことが条件）。公開したあとは、次のバージョンを出す。
 
 ## リリースノート
 
@@ -107,9 +107,9 @@ keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload 
 5. 「アップロード鍵の証明書」の「アップロード鍵のリセットをリクエスト」から、`autoprefix-upload.pem` を登録する。反映には日数がかかる（2026-12-23 の申請は、2 日後の 12-25 から有効）。画面に出る日時より後に、.aab をアップロードする。
 6. ストアの掲載と「アプリのコンテンツ」を入力し、配信する国（日本）と内部テストのテスターを設定する。
 
-### 版ごとの手順
+### バージョンごとの手順
 
-1. 版を上げる（上の「手順」）。`versionCode` は APK と同じで、Play は同じ値を 2 回受け付けない。
+1. バージョンを上げる（上の「手順」）。`versionCode` は APK と同じで、Play は同じ値を 2 回受け付けない。
 2. ドラフトを公開したら、そのタグを手元にチェックアウトし、変更がないことを確認する。
 3. アップロード鍵の環境変数を設定して、.aab を作る。署名と、`uses-permission` がないことも検査される。出力は `app/build/outputs/bundle/release/app-release.aab`。
 

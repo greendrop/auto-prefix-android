@@ -1,12 +1,12 @@
-# Android の新しい版への追従
+# Android の新しいバージョンへの追従
 
-年 1 回、次のメジャー版の Android の beta が出たときに、エミュレータで確認する（[decisions.md](decisions.md) の G5）。見るのは、`CallRedirectionService` と選択ダイアログの動きが変わっていないかである。
+年 1 回、Android の次のメジャーバージョンの beta が出たときに、エミュレータで確認する（[decisions.md](decisions.md) の G5）。見るのは、`CallRedirectionService` と選択ダイアログの動きが変わっていないかである。
 
 **緊急通報番号（110・118・119）には、エミュレータでも発信しない。** 緊急番号の除外は単体テストで確認する。発信先には、ダミーの番号を使う。
 
 ## 1. 変更点を読む
 
-`N` は新しい版の番号。
+`N` は新しいバージョンの番号。
 
 - `https://developer.android.com/about/versions/N/release-notes`
 - `https://developer.android.com/about/versions/N/behavior-changes-all`（`targetSdk` に関係なく変わること）
@@ -29,8 +29,8 @@ emulator -avd AutoPrefix_beta
 ```
 
 - コマンドのイメージ名は Apple シリコンの Mac の例（`arm64-v8a`）である。x86_64 のホストでは、`x86_64` のイメージに読み替える。
-- イメージ名は版ごとに変わる。一覧から選ぶ。Google Play 版は、Google の電話アプリと TalkBack が入っている。preview のライセンスの承諾を求められることがある。
-- 起動したら、ビルドの番号を控える（`adb shell getprop ro.build.id`）。beta の間は、`ro.build.version.sdk` が前の版のままのことがある。
+- イメージ名はバージョンごとに変わる。一覧から選ぶ。Google Play 版は、Google の電話アプリと TalkBack が入っている。preview のライセンスの承諾を求められることがある。
+- 起動したら、ビルドの番号を控える（`adb shell getprop ro.build.id`）。beta の間は、`ro.build.version.sdk` が前のバージョンの値のままのことがある。
 
 ### 国コードを日本にする
 
@@ -75,7 +75,7 @@ adb shell settings delete secure enabled_accessibility_services
 adb shell settings put secure accessibility_enabled 0
 ```
 
-R8 を有効にしたビルドは、`./gradlew assembleRelease` の APK に、手元のデバッグ鍵で署名して入れる（`apksigner` は `$ANDROID_HOME/build-tools/<版>/`）。下の APK の名前は、環境変数 `AUTOPREFIX_KEYSTORE` を設定していないときのものである（[release.md](release.md) の「署名鍵」）。
+R8 を有効にしたビルドは、`./gradlew assembleRelease` の APK に、手元のデバッグ鍵で署名して入れる（`apksigner` は `$ANDROID_HOME/build-tools/<バージョン>/`）。下の APK の名前は、環境変数 `AUTOPREFIX_KEYSTORE` を設定していないときのものである（[release.md](release.md) の「署名鍵」）。
 
 ```sh
 apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android \
@@ -87,7 +87,7 @@ adb install -r /tmp/autoprefix-release.apk
 
 正式版が出てから上げる。beta で試すだけなら、`setup-sdk` のページの `compileSdkPreview`・`targetSdkPreview` を手元で使い、コミットしない。
 
-1. `app/build.gradle.kts` の `compileSdk` と `targetSdk` を新しい版にする。必要なら `gradle/libs.versions.toml` の AGP と、Gradle Wrapper も上げる。
+1. `app/build.gradle.kts` の `compileSdk` と `targetSdk` を新しいバージョンにする。必要なら `gradle/libs.versions.toml` の AGP と、Gradle Wrapper も上げる。
 2. `behavior-changes-N` の項目を確認し、テスト・lint・ビルドを実行する。
 3. この文書の「3. エミュレータで確認する」を、もう一度行う。
 4. [release.md](release.md) の全項目の確認を、実機で行う。
@@ -95,16 +95,16 @@ adb install -r /tmp/autoprefix-release.apk
 
 ## 5. 動作が変わったときの記録
 
-- まず、前の版のエミュレータで、同じ APK・同じ操作を試し、新しい版で変わったのかを切り分ける。回数で結果が変わるものは、同じ回数を試して比べる。
-- 不具合は Issue にする。版、ビルドの番号、手順、回数、記録の `reason` を書く。番号は書かない。
+- まず、前のバージョンのエミュレータで、同じ APK・同じ操作を試し、新しいバージョンで変わったのかを切り分ける。回数で結果が変わるものは、同じ回数を試して比べる。
+- 不具合は Issue にする。Android のバージョン、ビルドの番号、手順、回数、記録の `reason` を書く。番号は書かない。
 - 直したら、判定や方針に関わる場合は [call-rules.md](call-rules.md)・[decisions.md](decisions.md) も直す。
 - 結果は、下の「確認の記録」に 1 行足す。実機で確認したら [device-compatibility.md](device-compatibility.md) にも足す。
 
 ## 確認の記録
 
-| 日付 | 版（ビルド） | 結果 |
+| 日付 | Android のバージョン（ビルド） | 結果 |
 | --- | --- | --- |
 | 2026-12-23 | Android 18 Beta 2（DP21.261204.009）、`targetSdk` 37 のまま | ロール、付与、「プレフィックスなし」、キャンセル、時間切れ、除外、二重付与、国外、ロック中、TalkBack は期待どおり。R8 のビルドは、ダイアログの表示（4 回）と時間切れだけを確認した。モデムに届いた番号は確認していない。**電話アプリの画面からの発信で、ダイアログが出ないことがある**（15 回中 6 回。同じ APK の Android 17 では 15 回中 0 回）。出なかった回は、選択画面の直後に電話アプリの通話画面が起動し、選択画面は作られないまま時間切れになり、無変更で発信した（[#99](https://github.com/greendrop/auto-prefix-android/issues/99)） |
 | 2026-12-23 | Android 18 Beta 2（DP21.261204.009）、`targetSdk` 37 のまま | [#99](https://github.com/greendrop/auto-prefix-android/issues/99) の修正後、電話アプリの画面からの発信 15 回すべてで表示（修正前は出ない回があった。回数は測定のたびに変わる）。付与、「プレフィックスなし」、キャンセル、時間切れ、ホーム操作後の出し直し、アプリの強制停止後の発信は期待どおり。Android 17 と実機では確認していない |
 
-このほか、Android 17 と 18 の両方で、ダイアログの上にアプリ名の文字が出る（版による変化ではない。[#100](https://github.com/greendrop/auto-prefix-android/issues/100)）。
+このほか、Android 17 と 18 の両方で、ダイアログの上にアプリ名の文字が出る（Android のバージョンによる変化ではない。[#100](https://github.com/greendrop/auto-prefix-android/issues/100)）。

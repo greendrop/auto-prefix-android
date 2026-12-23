@@ -94,8 +94,8 @@ PR の「確認」には、実行したものにだけチェックを付けま�
 
 - Renovate の PR は、CI が通ったら手動でマージします。自動マージはしません。
 - マージの前に、変更点を確認します。依存が増える・変わる場合は、AboutLibraries の出力でライセンスを確認します。
-- Gradle（AGP を含む）・Kotlin・Compose の大きな更新は、実機でも確認してからマージします。確認する項目は、[リリース手順](docs/release.md)の「全項目の確認」です。「大きな更新」は、Gradle・AGP・Kotlin はメジャー・マイナーの更新、Compose BOM（版が `YYYY.MM.DD` の形）は `YYYY.MM` が変わる更新です。
-- Android の新しい版への追従は、[別の手順](docs/android-upgrade.md)で行います。
+- Gradle（AGP を含む）・Kotlin・Compose の大きな更新は、実機でも確認してからマージします。確認する項目は、[リリース手順](docs/release.md)の「全項目の確認」です。「大きな更新」は、Gradle・AGP・Kotlin はメジャー・マイナーの更新、Compose BOM（バージョンが `YYYY.MM.DD` の形）は `YYYY.MM` が変わる更新です。
+- Android の新しいバージョンへの追従は、[別の手順](docs/android-upgrade.md)で行います。
 
 ## 保守の方針
 

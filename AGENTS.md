@@ -5,7 +5,7 @@ AutoPrefix（自動プレフィックス）の Android アプリ。標準電話�
 ## 文書
 
 - `README.md`: アプリの概要、ビルド方法。`CONTRIBUTING.md`: 貢献の流れ。
-- `docs/call-rules.md`: 発信の判定ルール。`docs/decisions.md`: 設計上の決定と理由。`docs/privacy.md`: プライバシー。`docs/device-compatibility.md`: 動作確認した端末。`docs/release.md`: リリース手順。`docs/android-upgrade.md`: Android の新しい版への追従の手順。
+- `docs/call-rules.md`: 発信の判定ルール。`docs/decisions.md`: 設計上の決定と理由。`docs/privacy.md`: プライバシー。`docs/device-compatibility.md`: 動作確認した端末。`docs/release.md`: リリース手順。`docs/android-upgrade.md`: Android の新しいバージョンへの追従の手順。
 - 判定や方針を変えたら、同じ PR で該当する文書も直す。
 - 進め方: 1 つの PR では 1 つの目的を扱う。
 
@@ -84,7 +84,7 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 ## ライセンスと AI エージェントの利用
 
 - ライセンスは Apache-2.0。依存ライブラリは、Apache-2.0 と矛盾しないものだけを使う。
-- 最初のリリースは 0.1.0。署名とドラフトの作成は、版を上げた変更が `main` に入ったときに動く `release.yml` で行う（署名鍵は `release` Environment の Secrets）。
+- 最初のリリースは 0.1.0。署名とドラフトの作成は、バージョンを上げた変更が `main` に入ったときに動く `release.yml` で行う（署名鍵は `release` Environment の Secrets）。
 - README などの文書は、日本語と English で書く。
 - 依存を足したら、AboutLibraries の出力でライセンスを確認する。Apache-2.0 と矛盾するものは入れない。
 - ほかの AI エージェントも使ってよい。使い始める前に、次を規約で確認し、結論を PR か Issue に残す。条件を満たさないツールで書いたコードは、リポジトリに入れない。

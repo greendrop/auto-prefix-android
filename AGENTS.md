@@ -99,6 +99,6 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 
 - 正規表現、SIM ごとの設定、事業者のプリセットと通話サービスの推奨（特定の事業者・料金・割引を、アプリにも文書にも書かない）。
 - 「番号の先頭の0を取る」、通話履歴の読み取りと書き換え、設定のインポート/エクスポート。
-- Google Play・F-Droid への公開、GitHub Sponsors（今は扱わない）。
+- F-Droid への公開、GitHub Sponsors（今は扱わない）。
 - Compatibility 層（必要になるまで作らない）。
 - 行動規範と Discussions（運営の負担を増やさない）。

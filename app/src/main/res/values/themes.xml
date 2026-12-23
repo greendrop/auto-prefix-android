@@ -7,6 +7,8 @@
 
     <!-- 発信時の選択画面。電話アプリの上にダイアログだけを出す。外側のタップでは閉じない。 -->
     <style name="Theme.AutoPrefix.Picker" parent="Theme.AppCompat.Light.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowCloseOnTouchOutside">false</item>
     </style>

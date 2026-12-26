@@ -78,8 +78,9 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 
 - `github-actions-lint.yml`: actionlint・ghalint・zizmor（ワークフローか `mise.toml` が変わったとき）
 - `secret-scan.yml`: 差分のコミットを betterleaks で調べる
+- `deps-ai-review.yml`: Renovate の PR を AI エージェントがレビューし、ラベルとコメントで結果を示す（自動マージはしない）
 
-上の 2 つで使うツールのバージョンは `mise.toml` / `mise.lock` で固定する。`mise install` で pre-commit フック（lefthook → betterleaks）も入る。
+`github-actions-lint.yml` と `secret-scan.yml` で使うツールのバージョンは `mise.toml` / `mise.lock` で固定する。`mise install` で pre-commit フック（lefthook → betterleaks）も入る。
 
 ## ライセンスと AI エージェントの利用
 

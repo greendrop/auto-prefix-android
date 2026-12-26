@@ -93,6 +93,8 @@ PR の「確認」には、実行したものにだけチェックを付けま�
 ## 依存の更新（Renovate）
 
 - Renovate の PR は、CI が通ったら手動でマージします。自動マージはしません。
+- Renovate の PR は AI エージェントがレビューし、結果をラベル（`deps-ai-review:*`）とコメントで示します。レビューは参考で、`deps-ai-review:pass` が付いても、下の確認をしてから手動でマージします。
+- やり直すときは `deps-ai-review:retry` ラベルを付けます。`deps-ai-review:pass` を手で付けると自動でマージされるので、付けません。
 - マージの前に、変更点を確認します。依存が増える・変わる場合は、AboutLibraries の出力でライセンスを確認します。
 - Gradle（AGP を含む）・Kotlin・Compose の大きな更新は、実機でも確認してからマージします。確認する項目は、[リリース手順](docs/release.md)の「全項目の確認」です。「大きな更新」は、Gradle・AGP・Kotlin はメジャー・マイナーの更新、Compose BOM（バージョンが `YYYY.MM.DD` の形）は `YYYY.MM` が変わる更新です。
 - Android の新しいバージョンへの追従は、[別の手順](docs/android-upgrade.md)で行います。
@@ -119,5 +121,5 @@ Bug reports, device reports and pull requests are welcome. Maintenance is best-e
   - New dependencies must be compatible with Apache-2.0.
 - **AI-assisted PRs** are accepted if you have read and understood the code, the tool's terms give you rights to the output and allow publishing it under Apache-2.0, and you mark the AI with `Co-Authored-By`. Never paste real numbers or personal data into prompts or PRs.
 - **Device reports**: list the device, Android version, phone app, what you checked and what you could not. Do not include phone numbers. You can add rows to [docs/device-compatibility.md](docs/device-compatibility.md), or the maintainer may do it from your report. If a report contains a phone number or personal data, the maintainer removes it.
-- **Dependency updates**: Renovate PRs are merged by hand after CI passes, never automatically. Major or minor updates of Gradle (including AGP) or Kotlin, and Compose BOM updates that change `YYYY.MM`, are checked on a real device first. Following new Android versions is described in [docs/android-upgrade.md](docs/android-upgrade.md) (Japanese).
+- **Dependency updates**: Renovate PRs are merged by hand after CI passes, never automatically. An AI agent reviews them and reports the result with `deps-ai-review:*` labels and a comment, as a reference only. Do not add `deps-ai-review:pass` by hand, because it merges the PR. Major or minor updates of Gradle (including AGP) or Kotlin, and Compose BOM updates that change `YYYY.MM`, are checked on a real device first. Following new Android versions is described in [docs/android-upgrade.md](docs/android-upgrade.md) (Japanese).
 - Contributions are licensed under [Apache-2.0](LICENSE).

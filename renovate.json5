@@ -24,5 +24,14 @@
   },
   'gradle-wrapper': {
     enabled: true
-  }
+  },
+
+  packageRules: [
+    // major / minor / patch の PR は deps-ai-review ワークフローで AI エージェントがレビューする（自動マージはしない）
+    // 付けるのは deps-ai-review:pending だけ。以降の状態ラベルはワークフローが付け替える
+    {
+      matchUpdateTypes: ['major', 'minor', 'patch'],
+      addLabels: ['deps-ai-review:pending']
+    }
+  ]
 }

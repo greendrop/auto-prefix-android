@@ -38,6 +38,7 @@ No permissions, no network access. Source: https://github.com/greendrop/auto-pre
 
 | 日付 | バージョン | 結果 | 対応 |
 | --- | --- | --- | --- |
+| 2026-12-26 | 0.1.2 | 承認（本番の初回の申請は 2026-12-25） | — |
 
 ## 断られた場合
 

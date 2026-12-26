@@ -43,7 +43,7 @@ The app declares no `uses-permission` at all and never connects to the network. 
 
 ## Installation
 
-The app is not on Google Play yet. Either build it yourself, or install the signed APK from GitHub Releases.
+Install it from [Google Play](https://play.google.com/store/apps/details?id=link.greendrop.autoprefix). You can also build it yourself, or install the signed APK from GitHub Releases.
 
 - Supported: Android 10 (API 29) or later.
 - A checksum is attached to each APK. Verify it before installing.

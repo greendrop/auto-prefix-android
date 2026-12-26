@@ -43,7 +43,7 @@ Android の `CallRedirectionService`（通話リダイレクト）を使いま�
 
 ## インストール
 
-Google Play には、まだ公開していません。ビルドするか、GitHub Releases にある署名済みの APK をインストールします。
+[Google Play](https://play.google.com/store/apps/details?id=link.greendrop.autoprefix) からインストールできます。ビルドするか、GitHub Releases にある署名済みの APK をインストールすることもできます。
 
 - 対応: Android 10（API 29）以降。
 - APK には、チェックサムを添えます。インストールの前に確認してください。

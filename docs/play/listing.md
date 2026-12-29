@@ -11,8 +11,11 @@ Play Console の「メインのストアの掲載情報」に入れる内容。�
 | アプリアイコン（512×512） | [app-icon-512.png](../design-system/assets/AppIcon/app-icon-512.png) |
 | フィーチャー グラフィック（1024×500） | `images/feature-ja.jpg`・`images/feature-en.jpg` |
 | 携帯電話版のスクリーンショット（1080×2160、各 3 枚） | `images/{ja,en}-1-main.jpg`・`-2-picker.jpg`・`-3-add.jpg` |
+| 折りたたみ デバイス版のスクリーンショット（各 3 枚） | `images/{ja,en}-fold-1-main.jpg`（内側 1:1、2076×2076）・`-fold-2-picker.jpg`（外側 10:16、1080×1728）・`-fold-3-add.jpg`（内側 4:3、2208×1656） |
 
 スクリーンショットは、エミュレータ（Android 17）でダミーの番号とプレフィックスを使って撮った。選択ダイアログは、国コードを日本に固定した一時ビルドで撮る（[android-upgrade.md](../android-upgrade.md) の「国コードを日本にする」）。
+
+折りたたみ向けは、同じ条件で、`adb shell wm size` を上の寸法にして撮った（ヒンジは再現していない）。条件は、3〜8 枚、各辺 960〜3840px で、内側 1:1、内側 4:3（横）、外側 10:16（縦）をそれぞれ 1 枚以上含むこと（[ヘルプ 9866151](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)、2026-12-30 に確認）。2027 年 4 月から必須になる予定（[Android Developers Blog](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)）。
 
 「AI アセットの申告」では「ラベルを付ける」を選び、AI で作成・編集した画像にラベルを付ける。フィーチャー グラフィックは AI で作った。スクリーンショットは実際の画面なので付けない。アイコンを AI で作った場合は付ける。
 

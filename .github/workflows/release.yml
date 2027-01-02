@@ -2,6 +2,7 @@ name: Release
 
 # バージョン（versionName）を上げた変更が main に入ると、そのバージョンのタグとリリースがまだなければ、
 # 承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。
+# Play の設定があるときは、.aab も作り、Google Play の内部テストに出す（本番への昇格は手動）。
 # タグは、ドラフトを公開するときに作られる。公開は、実機でリリースビルドを確認してから手動で行う（docs/release.md）。
 # 手動実行（workflow_dispatch）は、起動のために app/build.gradle.kts を触らなくて済むように置く。
 # 入力は取らず、main の最新だけを対象にし、同じ検査（check ジョブ）を通る。
@@ -65,13 +66,17 @@ jobs:
     needs: check
     if: needs.check.outputs.needed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     # 署名鍵は Environment の Secrets に置く。承認者の承認を待ってから実行する。
     environment: release
+    # id-token は、Play への認証（Workload Identity 連携）に使う
     permissions:
       contents: write
+      id-token: write
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      # Environment の変数が 2 つそろうまでは、Play に関するステップを飛ばす
+      PLAY_ENABLED: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER != '' && vars.PLAY_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,6 +112,20 @@ jobs:
       - name: Verify APK
         run: scripts/verify-release.sh app/build/outputs/apk/release/app-release.apk
 
+      # アップロード鍵の Secrets は、この 1 ステップだけに渡す。ドラフトを作る前に、.aab の作成と検査を終える
+      - name: Build signed bundle
+        if: env.PLAY_ENABLED == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AUTOPREFIX_UPLOAD_KEYSTORE_BASE64 }}
+          AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD }}
+          AUTOPREFIX_UPLOAD_KEY_ALIAS: ${{ secrets.AUTOPREFIX_UPLOAD_KEY_ALIAS }}
+          AUTOPREFIX_UPLOAD_KEY_PASSWORD: ${{ secrets.AUTOPREFIX_UPLOAD_KEY_PASSWORD }}
+        run: |
+          export AUTOPREFIX_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$AUTOPREFIX_UPLOAD_KEYSTORE"
+          scripts/build-bundle.sh
+          rm -f "$AUTOPREFIX_UPLOAD_KEYSTORE"
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,3 +149,26 @@ jobs:
           # タグは作らない（ドラフトを公開するときに、--target のコミットに作られる）
           gh release create "v$VERSION" "dist/autoprefix-$VERSION.apk" "dist/autoprefix-$VERSION.apk.sha256" \
             --draft --target "$GITHUB_SHA" --title "v$VERSION" --notes-file dist/notes.md --generate-notes
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        if: env.PLAY_ENABLED == 'true'
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Upload to Play internal testing
+        if: env.PLAY_ENABLED == 'true'
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: scripts/upload-play.sh app/build/outputs/bundle/release/app-release.aab
+
+      - name: Report skipped Play upload
+        if: env.PLAY_ENABLED != 'true'
+        run: echo "::warning::Play の設定（release Environment の変数）がないので、内部テストには出していません（docs/release.md）"

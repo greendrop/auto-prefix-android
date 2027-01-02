@@ -55,7 +55,7 @@ description: バージョンを上げる PR を作る。前のリリースから
    - `docs/play/release-notes/ja-JP.txt`・`en-US.txt`: 今回の内容に置き換える（前の内容は残さない。言語タグは書かない）。
 9. 検査する。失敗したら、原因を直すか、直せなければ止めて伝える。
    - `scripts/check-version.sh`
-   - 文字数: `python3 -I -c 'import sys; [print(p, len(open(p, encoding="utf-8").read().strip())) for p in sys.argv[1:]]' docs/play/release-notes/ja-JP.txt docs/play/release-notes/en-US.txt`
+   - `scripts/check-release-notes.sh origin/main`（文字数と、更新漏れ）
    - `./gradlew testDebugUnitTest lintDebug assembleDebug`
 10. `git-commit` スキルの手順でコミットする（件名の例: `chore(release): バージョンを X.Y.Z に上げる`）。
 11. `github-pr-create` スキルの手順で、ドラフトの PR を作る。

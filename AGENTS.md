@@ -85,7 +85,7 @@ CI（`.github/workflows/ci.yml`）は PR と `main` への push で上の 3 つ�
 ## ライセンスと AI エージェントの利用
 
 - ライセンスは Apache-2.0。依存ライブラリは、Apache-2.0 と矛盾しないものだけを使う。
-- 最初のリリースは 0.1.0。署名とドラフトの作成は、バージョンを上げた変更が `main` に入ったときに動く `release.yml` で行う（署名鍵は `release` Environment の Secrets）。
+- 最初のリリースは 0.1.0。署名とドラフトの作成は、バージョンを上げた変更が `main` に入ったときに動く `release.yml` で行う（署名鍵は `release` Environment の Secrets）。同じワークフローが、Play の内部テストにも出す（本番への昇格は手動）。
 - README などの文書は、日本語と English で書く。
 - 依存を足したら、AboutLibraries の出力でライセンスを確認する。Apache-2.0 と矛盾するものは入れない。
 - ほかの AI エージェントも使ってよい。使い始める前に、次を規約で確認し、結論を PR か Issue に残す。条件を満たさないツールで書いたコードは、リポジトリに入れない。

@@ -81,13 +81,14 @@ D5 は、Phase 2 の MVP では「ダイアログを出さず、単一のプレ�
 | 通話リダイレクト（[機密情報にアクセスする権限と API](https://support.google.com/googleplay/android-developer/answer/9888170?hl=en)、[SMS・通話履歴の権限](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)） | `ROLE_CALL_REDIRECTION`・`CallRedirectionService` の宣言の要件は、記載がない。SMS・通話履歴の権限は宣言していない。記載がないことは、審査で指摘されないことを保証しない |
 | Data safety（[データ セーフティ](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)） | データを収集しないアプリも、フォームの回答とプライバシーポリシーの URL が必要 |
 | プライバシーポリシー（[ユーザーデータ ポリシー](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)） | Play Console の欄にリンクを、アプリ内にリンクか本文を置く |
-| 提出の形式（[Android App Bundles](https://developer.android.com/guide/app-bundle?hl=en)） | 2021 年 8 月から、新規のアプリは Android App Bundle（.aab）で公開する必要がある。現在の `release.yml` が作るのは APK だけ |
+| 提出の形式（[Android App Bundles](https://developer.android.com/guide/app-bundle?hl=en)） | 2021 年 8 月から、新規のアプリは Android App Bundle（.aab）で公開する必要がある。調査の時点の `release.yml` が作るのは APK だけ |
 | 対象 API レベル（[要件](https://developer.android.com/google/play/requirements/target-sdk?hl=en)） | 2026-08-31 から、新規と更新は API 36 以上。現在の `targetSdk` 37 は満たしている |
 
 公開の準備で決めたこと（2026-12-23、[#92](https://github.com/greendrop/auto-prefix-android/issues/92)）:
 
 - プライバシーポリシーの公開 URL は、GitHub の `docs/privacy.md` のページにする。別のホスティングを増やさないためである。アプリと Play Console がこの URL を指すので、ファイルを移動・改名しない。
-- .aab は手元で作り、アップロード鍵で署名する。CI には鍵を足さない。
+- .aab は `release.yml` が作り、アップロード鍵で署名して、Play の内部テストに出す（[#108](https://github.com/greendrop/auto-prefix-android/issues/108)。最初の公開までは手元で作った）。アップロード鍵は、署名鍵とは別の Secrets として `release` Environment に置く。Play への認証は、サービス アカウントの鍵ファイルを置かず、GitHub の OIDC（Workload Identity 連携）を使う。本番への昇格は、実機で確認してから Play Console で手動で行う。
+- アップロードは、外部の Action を使わず、Play Developer API を呼ぶスクリプト（`scripts/upload-play.sh`）で行う。認証だけは Google の `google-github-actions/auth`（Apache-2.0、コミット SHA で固定）を使う。
 - アプリ内で言語を切り替えるので、.aab は言語ごとに分割しない。
 - Play の配信する国は、日本にする。
 

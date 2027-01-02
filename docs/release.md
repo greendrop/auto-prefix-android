@@ -1,6 +1,6 @@
 # リリース手順
 
-バージョン（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、そのバージョンのタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
+バージョン（`versionName`）を上げた変更が `main` に入ると、GitHub Actions（`.github/workflows/release.yml`）が、そのバージョンのタグとリリースがまだなければ、承認のあとで署名済みの APK を作り、ドラフトのリリースを作る。あわせて、署名済みの .aab をリリースノート付きで Google Play の内部テストに出す（[Google Play](#google-play)）。タグは手で打たない。ドラフトを公開するときに、ビルドしたコミットに作られる。実機で確認してから、手動で公開する。
 
 ## バージョンの付け方
 
@@ -29,7 +29,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
   -alias autoprefix -keyalg RSA -keysize 4096 -validity 9125
 ```
 
-- CI の鍵は、リポジトリの Environment `release`（Required reviewers を設定する）の Secrets に置く。リポジトリ全体の Secrets には置かない。Secrets は次の 4 つ。
+- CI の鍵は、リポジトリの Environment `release`（Required reviewers を設定する）の Secrets に置く。リポジトリ全体の Secrets には置かない。APK の署名の Secrets は次の 4 つ（Play 用は [Google Play](#google-play)）。
   - `AUTOPREFIX_KEYSTORE_BASE64`: `base64 < autoprefix-release.jks` の出力
   - `AUTOPREFIX_KEYSTORE_PASSWORD`・`AUTOPREFIX_KEY_ALIAS`・`AUTOPREFIX_KEY_PASSWORD`
 - 守りは次の 3 つで固める。ワークフローは、`main` への push と手動実行で動く。手動実行の `check` ジョブの `main` の条件は、ブランチ上で書き換えられるので、本当の守りは Environment の設定である（必須）。`main` に入れられる人が、署名の権限を持つことになる。
@@ -49,7 +49,9 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 3. `release` ジョブ:
    - 単体テスト・lint・`assembleRelease`（R8 の最適化あり）を実行し、署名する。
    - `scripts/verify-release.sh` で、署名（`apksigner`）、`uses-permission` がないこと、`allowBackup="false"` を確認する。
+   - アップロード鍵で署名した .aab を作る（`scripts/build-bundle.sh`。署名と、`uses-permission` がないことを確認する）。
    - `autoprefix-X.Y.Z.apk` と SHA-256 のチェックサムを、ドラフトのリリースに添付する。
+   - .aab とリリースノートを、Play の内部テストに出す（`scripts/upload-play.sh`）。Environment の変数がないときは、.aab と内部テストを飛ばして警告を出す。
 4. ドラフトの APK を実機にインストールして確認する。日常利用しているバージョンの確認とは別に行う。CI は、署名した APK が実機で起動することを確かめないためである。
    - 簡易の確認（毎回）: 前のバージョンに上書きインストールして起動する。自分の別回線に発信し、選択ダイアログが出たらキャンセルする。
    - 全項目の確認: 前のリリースから、発信の処理・判定・ダイアログ、`AndroidManifest.xml` の宣言、ビルド設定（R8 と `app/src/main/keepRules/` のルールなど）、`targetSdk`、依存ライブラリのどれかを変えたときに行う。
@@ -63,8 +65,10 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 ## 失敗したとき
 
 - 一時的な失敗（ネットワークなど）: Actions の画面で、その Run を「Re-run jobs」で再実行する。再実行は、元の `main` のコミットを、そのコミットのワークフローでビルドする。`main` の最新でやり直したいときは、手動実行する。
-- 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。ドラフトがあると、`check` ジョブが「作らない」と判断する。
+- 途中で失敗して、ドラフトのリリースだけが作られた場合は、再実行の前にドラフトを削除する（`gh release delete vX.Y.Z`）。ドラフトがあると、`check` ジョブが「作らない」と判断する。Play へのアップロードだけが失敗した場合も、同じ手順でやり直す（commit の前に失敗した変更は、Play に残らない）。
 - 実機の確認で問題が見つかったとき: ドラフトを削除し、直す PR を `main` に入れる。バージョンは、公開前なら上げずに、手動実行でドラフトを作り直してよい（同じバージョンのリリースが無いことが条件）。公開したあとは、次のバージョンを出す。
+- **Play にアップロードした `versionCode` は、もう使えない**。内部テストに出したあとで直すときは、公開前でもバージョン（PATCH）を上げる。同じ `versionCode` が Play にあると、`scripts/upload-play.sh` は何も変えずに失敗する（黙って飛ばすと、直していない .aab が内部テストに残るため）。アプリを変えずにドラフトだけを作り直した場合も、この失敗になる。ドラフトは作られているので、Play の内容が正しければ、そのままでよい。
+- 本番などの審査中に内部テストへの commit が拒否された場合は、審査が終わってから、ドラフトを削除してやり直す（審査中の申請は取り下げない）。
 
 ## GitHub のリリースノート
 
@@ -85,7 +89,8 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 - 利用者向けに書き、GitHub のリリースノート（PR の一覧）は流用しない。
 - 各言語は 500 文字まで（[公式の文書](https://support.google.com/googleplay/android-developer/answer/9859348)）。
 - 宣伝や、利用者に操作を求める文は書かない。特定の事業者・料金・割引、番号・個人情報も書かない。
-- Play Console のリリースノート欄には、言語タグで囲んで手で貼る。
+- 内部テストには、ワークフローが登録する。手で出す場合は、Play Console のリリースノート欄に、言語タグで囲んで貼る。
+- `scripts/check-release-notes.sh` が、2 つのファイルの文字数を確認する。CI の PR では、`versionName` を変えたのに 2 つのファイルを直していないと失敗する。
 
 ```text
 <ja-JP>
@@ -98,7 +103,7 @@ keytool -genkeypair -v -keystore ~/secure/autoprefix-release.jks \
 
 ## Google Play
 
-GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）を手元で作って出す。CI では作らず、アップロード鍵も CI に置かない。掲載は [play/listing.md](play/listing.md)、申告と審査は [play/declarations.md](play/declarations.md)。
+GitHub Releases の APK とは別に、Play には Android App Bundle（.aab）を出す。`release` ワークフローが、アップロード鍵で署名して内部テストに出す。本番への昇格と、掲載文・画像・申告の変更は、Play Console で手動で行う。掲載は [play/listing.md](play/listing.md)、申告と審査は [play/declarations.md](play/declarations.md)。
 
 ### 最初の 1 回
 
@@ -135,11 +140,57 @@ keytool -exportcert -rfc -keystore ~/secure/autoprefix-upload.jks -alias upload 
 5. 「アップロード鍵の証明書」の「アップロード鍵のリセットをリクエスト」から、`autoprefix-upload.pem` を登録する。反映には日数がかかる（2026-12-23 の申請は、2 日後の 12-25 から有効）。画面に出る日時より後に、.aab をアップロードする。
 6. ストアの掲載と「アプリのコンテンツ」を入力し、配信する国（日本）と内部テストのテスターを設定する。
 
+### CI の設定（最初の 1 回、オーナーが行う）
+
+認証には、サービス アカウントの鍵ファイルを作らず、GitHub の OIDC（Workload Identity 連携）を使う。
+
+1. Google Cloud のプロジェクトで、API を有効にし、サービス アカウントと連携を作る。サービス アカウントに、Google Cloud のロールは付けない。連携の条件は、このリポジトリ（作り直しや名前の再利用と区別できる ID 付き）の、`main` の `release` Environment に絞る。
+
+```sh
+PROJECT_ID=（プロジェクト ID）
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+SA="play-publisher@$PROJECT_ID.iam.gserviceaccount.com"
+SUB='repo:greendrop@980971/auto-prefix-android@1494943693:environment:release'
+
+gcloud services enable --project="$PROJECT_ID" \
+  iam.googleapis.com sts.googleapis.com iamcredentials.googleapis.com androidpublisher.googleapis.com
+gcloud iam service-accounts create play-publisher --project="$PROJECT_ID"
+gcloud iam workload-identity-pools create github --project="$PROJECT_ID" --location=global
+gcloud iam workload-identity-pools providers create-oidc auto-prefix-android \
+  --project="$PROJECT_ID" --location=global --workload-identity-pool=github \
+  --issuer-uri='https://token.actions.githubusercontent.com' \
+  --attribute-mapping='google.subject=assertion.sub' \
+  --attribute-condition="assertion.sub == '$SUB' && assertion.ref == 'refs/heads/main'"
+gcloud iam service-accounts add-iam-policy-binding "$SA" --project="$PROJECT_ID" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/subject/$SUB"
+```
+
+`SUB` の形式は、`gh api repos/greendrop/auto-prefix-android/actions/oidc/customization/sub` の `sub_claim_prefix` で確認できる。
+
+2. Play Console の「ユーザーと権限」で、サービス アカウントのメールアドレスを招待する。このアプリだけを対象に、アプリの権限は「テストトラックへのアプリのリリース」にする。アカウントの権限と、製品版を公開する権限は付けない。
+3. Environment `release` に、Secrets と変数を登録する。
+
+| 種類 | 名前 | 値 |
+| --- | --- | --- |
+| Secret | `AUTOPREFIX_UPLOAD_KEYSTORE_BASE64` | `base64 < autoprefix-upload.jks` の出力 |
+| Secret | `AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD` | アップロード鍵のキーストアのパスワード |
+| Secret | `AUTOPREFIX_UPLOAD_KEY_ALIAS` | `upload` |
+| Secret | `AUTOPREFIX_UPLOAD_KEY_PASSWORD` | 鍵のパスワード（PKCS12 ではキーストアと同じ） |
+| 変数 | `PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/（プロジェクト番号）/locations/global/workloadIdentityPools/github/providers/auto-prefix-android` |
+| 変数 | `PLAY_SERVICE_ACCOUNT` | サービス アカウントのメールアドレス |
+
+アップロード鍵が漏れたときは、Environment の Secrets を削除し、Play Console でアップロード鍵のリセットを申請する。
+
 ### バージョンごとの手順
 
 1. バージョンを上げる（上の「手順」）。`versionCode` は APK と同じで、Play は同じ値を 2 回受け付けない。
-2. ドラフトを公開したら、そのタグを手元にチェックアウトし、変更がないことを確認する。
-3. アップロード鍵の環境変数を設定して、.aab を作る。署名と、`uses-permission` がないことも検査される。出力は `app/build/outputs/bundle/release/app-release.aab`。
+2. `release` ワークフローを承認すると、内部テストにリリースノート付きで届く。
+3. 実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。
+4. Play Console で、内部テストのリリースを製品版に昇格する（最初は審査の申請）。リリースノートは、内部テストと同じものにする。結果を [play/declarations.md](play/declarations.md) に残す。
+5. 最初に公開したら、README（日本語・English）のインストール方法を直し、Play のリンクを足す。
+
+ワークフローを使わずに手元で .aab を作る場合は、公開するタグ（または出したいコミット）をチェックアウトし、変更がないことを確認して、次を実行する。署名と、`uses-permission` がないことも検査される。出力は `app/build/outputs/bundle/release/app-release.aab`。
 
 ```sh
 export AUTOPREFIX_UPLOAD_KEYSTORE="$HOME/secure/autoprefix-upload.jks"
@@ -150,10 +201,6 @@ export AUTOPREFIX_UPLOAD_KEY_PASSWORD="$AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD"  # 
 scripts/build-bundle.sh
 unset AUTOPREFIX_UPLOAD_KEYSTORE_PASSWORD AUTOPREFIX_UPLOAD_KEY_PASSWORD
 ```
-
-4. Play Console で内部テストに .aab を出し（[リリースノート](#play-のリリースノート)を貼る）、実機に Play からインストールして、上の「手順」の 4 と同じ確認をする。言語の切り替え（日本語・English）も確認する。
-5. 本番に出す（最初は審査の申請）。リリースノートは、内部テストと同じものを貼る。結果を [play/declarations.md](play/declarations.md) に残す。
-6. 最初に公開したら、README（日本語・English）のインストール方法を直し、Play のリンクを足す。
 
 ## 試しのリリース
 
